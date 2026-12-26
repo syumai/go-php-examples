@@ -1,0 +1,11 @@
+{
+    "name": "syumai/phpunit-9-checks",
+    "type": "project",
+    "config": {
+        "allow-plugins": false,
+        "platform-check": "php-only"
+    },
+    "require": {
+        "phpunit/phpunit": "^9.6.34"
+    }
+}

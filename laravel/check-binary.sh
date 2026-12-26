@@ -1,0 +1,26 @@
+#!/bin/sh
+# Build a server, then exercise it from a directory without PHP or vendor files.
+set -eu
+work=$(mktemp -d)
+server=""
+cleanup() {
+    if [ -n "$server" ]; then kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true; fi
+    rm -rf "$work"
+}
+trap cleanup EXIT
+gphp http build -o "$work/walks" public/index.php
+cd "$work"
+addr=127.0.0.1:${PORT:-18373}
+./walks -addr "$addr" >server.log 2>&1 &
+server=$!
+sleep 0.5
+url="http://$addr"
+curl --retry 5 --retry-connrefused --retry-delay 1 -fsS "$url/?minutes=40" -o page.html
+kill -0 "$server"
+grep -q Yanaka page.html
+if grep -q Sumida page.html; then exit 1; fi
+curl -fsS "$url/api/walks/kanda" | grep -q '"name":"Kanda"'
+curl -fsS -d 'minutes=60' "$url/api/plan" | grep -Fq '["yanaka","kanda"]'
+curl -fsS -H 'Content-Type: application/json' -d '{"minutes":60}' "$url/api/plan" | grep -Fq '["yanaka","kanda"]'
+test "$(curl -sS -o /dev/null -w '%{http_code}' -d 'minutes=500' "$url/api/plan")" = 422
+echo "Standalone Laravel server passed"

@@ -1,0 +1,31 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/syumai/next-go-php-wordpress/site
+cpu: Apple M2 Pro
+BenchmarkSite/Index-12         	       3	 183764305 ns/op	45403045 B/op	   40166 allocs/op
+BenchmarkSite/Index-12         	       3	 185764764 ns/op	45406706 B/op	   40166 allocs/op
+BenchmarkSite/Index-12         	       3	 199006278 ns/op	45440800 B/op	   40162 allocs/op
+BenchmarkSite/Index-12         	       3	 198131722 ns/op	45414269 B/op	   40182 allocs/op
+BenchmarkSite/Index-12         	       3	 185901403 ns/op	45429965 B/op	   40166 allocs/op
+BenchmarkSite/Article-12       	       3	 184448681 ns/op	45512330 B/op	   40465 allocs/op
+BenchmarkSite/Article-12       	       3	 190250305 ns/op	45516418 B/op	   40462 allocs/op
+BenchmarkSite/Article-12       	       3	 184794875 ns/op	45508728 B/op	   40461 allocs/op
+BenchmarkSite/Article-12       	       3	 187840333 ns/op	45512666 B/op	   40466 allocs/op
+BenchmarkSite/Article-12       	       3	 184434139 ns/op	45500904 B/op	   40463 allocs/op
+BenchmarkSite/Missing-12       	       3	 184051681 ns/op	45386485 B/op	   40181 allocs/op
+BenchmarkSite/Missing-12       	       3	 183051819 ns/op	45435829 B/op	   40182 allocs/op
+BenchmarkSite/Missing-12       	       3	 187401778 ns/op	45384160 B/op	   40182 allocs/op
+BenchmarkSite/Missing-12       	       3	 183654875 ns/op	45396757 B/op	   40165 allocs/op
+BenchmarkSite/Missing-12       	       3	 183911945 ns/op	45397957 B/op	   40181 allocs/op
+BenchmarkSite/Editor-12        	       3	 212029694 ns/op	50932000 B/op	   46058 allocs/op
+BenchmarkSite/Editor-12        	       3	 210817111 ns/op	50820456 B/op	   46044 allocs/op
+BenchmarkSite/Editor-12        	       3	 208977542 ns/op	51226325 B/op	   46053 allocs/op
+BenchmarkSite/Editor-12        	       3	 211854903 ns/op	50906093 B/op	   46039 allocs/op
+BenchmarkSite/Editor-12        	       3	 210070458 ns/op	50969034 B/op	   46057 allocs/op
+BenchmarkSite/Publish-12       	       3	 201230819 ns/op	49056296 B/op	   45341 allocs/op
+BenchmarkSite/Publish-12       	       3	 199633250 ns/op	48919042 B/op	   45343 allocs/op
+BenchmarkSite/Publish-12       	       3	 199414042 ns/op	48862424 B/op	   45344 allocs/op
+BenchmarkSite/Publish-12       	       3	 205259444 ns/op	48976386 B/op	   45352 allocs/op
+BenchmarkSite/Publish-12       	       3	 200956556 ns/op	49062168 B/op	   45340 allocs/op
+PASS
+ok  	github.com/syumai/next-go-php-wordpress/site	29.881s

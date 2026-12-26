@@ -1,0 +1,27 @@
+{
+  "name": "next-go-php-wordpress",
+  "version": "1.0.0",
+  "description": "WordPress on a Next.js Go Route Handler with go-php and SQL storage",
+  "scripts": {
+    "test": "CGO_ENABLED=0 go test ./...",
+    "build": "go mod download && next build",
+    "dev": "next dev",
+    "start": "next start"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/syumai/go-php-examples.git",
+    "directory": "wordpress"
+  },
+  "license": "GPL-2.0-or-later",
+  "bugs": {
+    "url": "https://github.com/syumai/go-php-examples/issues"
+  },
+  "homepage": "https://github.com/syumai/go-php-examples/tree/main/wordpress",
+  "dependencies": {
+    "next": "16.6.0-canary.36",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "private": true
+}

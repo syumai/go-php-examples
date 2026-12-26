@@ -1,0 +1,12 @@
+{
+    "name": "syumai/phpunit-11-checks",
+    "type": "project",
+    "config": {
+        "allow-plugins": false,
+        "platform-check": "php-only"
+    },
+    "require": {
+        "phpunit/phpunit": "^11.5",
+        "mnapoli/phpunit-easymock": "^1.5"
+    }
+}

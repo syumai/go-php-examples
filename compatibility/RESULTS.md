@@ -1,0 +1,95 @@
+# Compatibility results
+
+Each row runs in a new process. See [the methodology](README.md) for scope and flags.
+
+## Upstream tests
+
+| Package | Check | PHP CLI | gphp |
+| --- | --- | --- | --- |
+| laravel/framework v13.49.0 | 9 files on PHPUnit 13.5.6 | Tests: 1063, Assertions: 3367, PHPUnit Deprecations: 1. | Tests: 1063, Assertions: 3367, PHPUnit Deprecations: 1. |
+| symfony/routing v8.2.2 | 6 files on PHPUnit 13.5.6 | Tests: 578, Assertions: 1212, PHPUnit Deprecations: 1. | Tests: 578, Assertions: 1212, PHPUnit Deprecations: 1. |
+| symfony/http-foundation v8.2.2 | 7 files on PHPUnit 13.5.6 | Tests: 1077, Assertions: 2263, PHPUnit Deprecations: 1. | Tests: 1077, Assertions: 2257, PHPUnit Deprecations: 1, Skipped: 1. |
+| symfony/http-kernel v8.2.2 | 5 files on PHPUnit 13.5.6 | Tests: 126, Assertions: 212, PHPUnit Deprecations: 1. | Tests: 126, Assertions: 212, PHPUnit Deprecations: 1. |
+| symfony/console v8.2.2 | 5 files on PHPUnit 13.5.6 | Tests: 259, Assertions: 572, PHPUnit Deprecations: 1, Skipped: 1. | Tests: 259, Assertions: 572, PHPUnit Deprecations: 1, Skipped: 1. |
+| slim/slim 4.16.3 | 5 files on PHPUnit 13.5.6 | Tests: 197, Assertions: 327, PHPUnit Deprecations: 1. | Tests: 197, Assertions: 327, PHPUnit Deprecations: 1. |
+| slim/psr7 1.9.0 | 6 files on PHPUnit 13.5.6 | Tests: 294, Assertions: 410, PHPUnit Deprecations: 1. | Tests: 294, Assertions: 410, PHPUnit Deprecations: 1. |
+| symfony/validator v8.2.2 | 7 files on PHPUnit 13.5.6 | Tests: 393, Assertions: 631, PHPUnit Deprecations: 1. | Tests: 393, Assertions: 630, PHPUnit Deprecations: 1, Skipped: 1. |
+| doctrine/collections 3.1.1 | 5 files on PHPUnit 13.5.6 | Tests: 117, Assertions: 290, PHPUnit Deprecations: 1. | Tests: 117, Assertions: 290, PHPUnit Deprecations: 1. |
+| guzzlehttp/psr7 2.13.9 | 7 files on PHPUnit 9.6.39 | OK (881 tests, 1964 assertions) | OK (881 tests, 1964 assertions) |
+| php-di/php-di 7.1.2 | 5 files on PHPUnit 11.5.58 | Tests: 31, Assertions: 59, Skipped: 3. | Tests: 31, Assertions: 59, Skipped: 3. |
+| monolog/monolog 3.14.0 | 6 files on PHPUnit 11.5.58 | Tests: 136, Assertions: 325, PHPUnit Deprecations: 12. | Tests: 136, Assertions: 325, PHPUnit Deprecations: 12. |
+| twig/twig v3.32.1 | 5 files on PHPUnit 13.5.6 | Tests: 186, Assertions: 395, PHPUnit Deprecations: 6, PHPUnit Notices: 3, Risky: 3. | Tests: 186, Assertions: 395, PHPUnit Deprecations: 6, PHPUnit Notices: 3, Risky: 3. |
+## Library operations
+
+| Package | Check | PHP CLI | gphp |
+| --- | --- | --- | --- |
+| symfony/http-kernel v8.2.2 | Dispatch an HTTP request to a controller | OK | OK |
+| symfony/routing v8.2.2 | Match a path parameter | OK | OK |
+| symfony/console v8.2.2 | Bind command arguments | OK | OK |
+| symfony/cache v8.2.2 | Save and get a cache item | OK | OK |
+| symfony/validator v8.2.2 | Reject a negative number | OK | OK |
+| symfony/serializer v8.2.2 | Encode JSON | OK | OK |
+| symfony/yaml v8.2.2 | Round-trip nested YAML | OK | OK |
+| symfony/dom-crawler v8.2.2 | Extract HTML text with XPath | OK | OK |
+| symfony/css-selector v8.2.1 | Convert CSS to XPath | OK | OK |
+| slim/slim 4.16.3 | Route a PSR-7 request | OK | OK |
+| twig/twig v3.32.1 | Render an escaped template | OK | OK |
+| php-di/php-di 7.1.2 | Resolve a dependency | OK | OK |
+| doctrine/collections 3.1.1 | Filter a collection | OK | OK |
+| doctrine/dbal 4.6.0 | Build SQL without connecting | OK | OK |
+| illuminate/collections v13.49.0 | Map and sum a collection | OK | OK |
+| guzzlehttp/guzzle 7.19.2 | Execute a request with a mock handler | OK | OK |
+| guzzlehttp/psr7 2.13.9 | Replace a URI query | OK | OK |
+| monolog/monolog 3.14.0 | Write a structured log record | OK | OK |
+| nesbot/carbon 3.17.0 | Compute a leap day | OK | OK |
+| dragonmantank/cron-expression v3.6.1 | Calculate the next cron run | OK | OK |
+| composer/semver 3.6.2 | Check a package constraint | OK | OK |
+| nikic/php-parser v5.10.0 | Parse a PHP expression into an AST | OK | OK |
+| vlucas/phpdotenv v5.8.1 | Parse a dotenv string | OK | OK |
+| league/commonmark 2.11.5 | Render a Markdown heading | OK | OK |
+| erusev/parsedown 1.8.0 | Render Markdown emphasis | OK | OK |
+| league/csv 9.31.1 | Read a quoted CSV field | OK | OK |
+| league/flysystem 3.36.0 | In-memory read/write with extension-based MIME detection | OK | OK |
+| league/uri 7.10.1 | Read the host of a URI | OK | OK |
+| ramsey/uuid 4.10.0 | Generate and parse a UUID | OK | OK |
+| brick/math 0.17.2 | Multiply large integers | OK | OK |
+| webmozart/assert 2.6.0 | Check a non-empty string | OK | OK |
+| fakerphp/faker v1.24.1 | Generate a formatted value | OK | OK |
+| egulias/email-validator 4.0.5 | Validate an email address | OK | OK |
+| phpmailer/phpmailer v7.5.0 | Compose a MIME message without delivery | OK | OK |
+| firebase/php-jwt v7.3.1 | Sign and verify an ephemeral test token | OK | OK |
+| predis/predis v3.8.2 | Build a Redis command without a connection | OK | OK |
+| webonyx/graphql-php v15.54.6 | Execute a GraphQL query | OK | OK |
+| phpoffice/phpspreadsheet 5.13.0 | Set and read a spreadsheet cell | OK | OK |
+| intervention/image 3.11.10 | Create a GD image | OK | OK |
+| dompdf/dompdf v3.1.6 | Render a PDF in memory | OK | OK |
+| cakephp/validation 5.4.6 | Reject an empty required name | OK | OK |
+| laminas/laminas-diactoros 3.10.2 | Read a JSON response | OK | OK |
+| nette/utils v4.1.7 | Convert case in a UTF-8 string | OK | OK |
+| mustache/mustache v3.2.0 | Render a Mustache variable | OK | OK |
+| symfony/mailer v8.2.2 | Prepare mail with a null transport | OK | OK |
+| opis/closure 4.5.0 | Round-trip a locally created closure | OK | OK |
+| phpoffice/phpword 1.4.0 | Create a document and add text | OK | OK |
+| symfony/expression-language v8.2.2 | Evaluate an expression | OK | OK |
+| symfony/finder v8.2.2 | Find a local PHP source file | OK | OK |
+| symfony/filesystem v8.2.2 | Create, read and delete a temporary file | OK | OK |
+| symfony/string v8.2.2 | Turn a string into camel case | OK | OK |
+| symfony/translation v8.2.2 | Translate with an array loader | OK | OK |
+| symfony/uid v8.2.1 | Round-trip a UUID | OK | OK |
+| doctrine/inflector 2.1.1 | Pluralize a noun | OK | OK |
+| league/mime-type-detection 1.17.0 | Detect a MIME type from an extension | OK | OK |
+## Command-line tools
+
+| Package | Check | PHP CLI | gphp |
+| --- | --- | --- | --- |
+| phpunit/phpunit 13.5.6 | Version | OK | OK |
+| phpstan/phpstan 2.4.1 | Level 0 analysis | OK | OK |
+| rector/rector 2.9.7 | One rule, dry run | OK | OK |
+| squizlabs/php_codesniffer 4.0.4 | PSR-12 | OK | OK |
+| friendsofphp/php-cs-fixer v3.95.33 | Single quote rule, dry run | OK | OK |
+| composer/composer 2.11.4 | Version | OK | OK |
+| composer/composer 2.11.4 | Validate project | OK | Blocked by ext-openssl |
+| nikic/php-parser v5.10.0 | Dump AST | OK | OK |
+| seld/jsonlint 1.12.5 | Validate JSON | OK | OK |
+| symfony/yaml v8.2.2 | Validate YAML | OK | OK |
+| laravel/framework v13.49.0 | Artisan route list | OK | OK |

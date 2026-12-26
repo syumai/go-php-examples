@@ -1,0 +1,7 @@
+bin
+bootstrap/cache/*.php
+storage/framework/views/*.php
+storage/logs/*.log
+*.go
+go.mod
+go.sum

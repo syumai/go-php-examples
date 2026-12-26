@@ -1,0 +1,6 @@
+/vendor/
+/upstream/
+/__pycache__/
+/logs/
+/phpunit9/vendor/
+/phpunit11/vendor/
