@@ -1,0 +1,17 @@
+{
+    "name": "syumai/go-php-dompdf-example",
+    "description": "Run dompdf with go-php",
+    "type": "project",
+    "require": {
+        "php": "^8.4",
+        "dompdf/dompdf": "^3"
+    },
+    "config": {
+        "allow-plugins": false,
+        "platform-check": "php-only",
+        "platform": {
+            "php-64bit": false
+        },
+        "optimize-autoloader": true
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "name": "syumai/go-php-graphql-php-example",
+    "description": "Run graphql-php with go-php",
+    "type": "project",
+    "require": {
+        "php": "^8.4",
+        "webonyx/graphql-php": "^15"
+    },
+    "config": {
+        "allow-plugins": false,
+        "platform-check": "php-only",
+        "platform": {
+            "php-64bit": false
+        },
+        "optimize-autoloader": true
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "name": "syumai/go-php-cron-expression-example",
+    "description": "Run cron-expression with go-php",
+    "type": "project",
+    "require": {
+        "php": "^8.4",
+        "dragonmantank/cron-expression": "^3"
+    },
+    "config": {
+        "allow-plugins": false,
+        "platform-check": "php-only",
+        "platform": {
+            "php-64bit": false
+        },
+        "optimize-autoloader": true
+    }
+}

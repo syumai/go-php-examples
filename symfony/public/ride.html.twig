@@ -1,0 +1,8 @@
+<!doctype html>
+<title>{{ ride.name }}</title>
+<main style="max-width:40rem;margin:10vh auto;font:1.2rem/1.6 system-ui">
+
+  <h1>{{ ride.name }}</h1>
+  <p>{{ ride.km }} km · {{ ride.minutes }} minutes</p>
+  <nav>{% for id, other in rides %}<a href="/{{ id }}">{{ other.name }}</a> {% endfor %}</nav>
+</main>
