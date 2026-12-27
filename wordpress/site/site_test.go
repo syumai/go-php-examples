@@ -28,6 +28,13 @@ func TestBundle(t *testing.T) {
 			t.Errorf("%s returned %d", p, w.Code)
 		}
 	}
+	font := httptest.NewRequest("GET", "/wp-content/themes/twentytwentyfive/assets/fonts/manrope/Manrope-VariableFont_wght.woff2", nil)
+	font.Header.Set("Range", "bytes=0-3")
+	partial := httptest.NewRecorder()
+	s.ServeHTTP(partial, font)
+	if partial.Code != 206 || partial.Body.String() != "wOF2" {
+		t.Fatalf("font range returned %d", partial.Code)
+	}
 	w := httptest.NewRecorder()
 	s.ServeHTTP(w, httptest.NewRequest("GET", "/wp-includes/css/dashicons.min.css?ver=1", nil))
 	if w.Code != 200 || !strings.Contains(w.Body.String(), "dashicons") {

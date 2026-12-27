@@ -4,5 +4,5 @@ github.com/go-sql-driver/mysql v1.11.0 h1:0dFnuu2mR7g+8Smo/rL18y1WnTLgVrHttzSahf
 github.com/go-sql-driver/mysql v1.11.0/go.mod h1:evJsoGjlO/9BFsnfXyjtluDYb3OSGzPNOnUaBl/2Dao=
 github.com/klauspost/compress v1.19.2 h1:hMRETovs/pu/dVWN7zIT1PGG8t509MwT6bO7XSi26R8=
 github.com/klauspost/compress v1.19.2/go.mod h1:cwPg85FWrGar70rWktvGQj8/hthj3wpl0PGDogxkrSQ=
-github.com/syumai/go-php v0.0.0-20261227000925-ae4140837c77 h1:eBLvSRAqpRFF9Lg6XixWkWWItJQQZPp1t9ak1JbY/ts=
-github.com/syumai/go-php v0.0.0-20261227000925-ae4140837c77/go.mod h1:D1FietAbEEdx6G3A08lT07gUH33pPK19eLcJE3SMAL8=
+github.com/syumai/go-php v0.0.0-20261227010820-62650b17e9c2 h1:2UaNEUEd8V3FCyAuK9WrrIU2JapKl3fdvQxH7lT8L7I=
+github.com/syumai/go-php v0.0.0-20261227010820-62650b17e9c2/go.mod h1:D1FietAbEEdx6G3A08lT07gUH33pPK19eLcJE3SMAL8=

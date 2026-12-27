@@ -64,6 +64,40 @@ The bundle includes every file from the input tree. Keep credentials, site
 backups and local configuration out of it. The two files supplied by this
 project must be absent from the input.
 
+## Deploy to Vercel
+
+This directory is the project root for both the Next.js example and the
+Vercel Go function. Select `wordpress` as the root for a Git integration,
+or run the CLI here. Use an isolated, network-accessible MySQL-compatible
+database with TLS. Run the installer from the loopback server above against
+that database. Stop the server and unset `WP_ALLOW_INSTALL`.
+
+Set `WP_MYSQL_DSN`, `WP_SECRET` and `WP_URL` in the Vercel project before
+deploying. Use the public HTTPS origin for `WP_URL`. Without an explicit
+origin the example uses `VERCEL_URL`, which can require Vercel authentication.
+Use the same secret across instances. Choose a function region near the DB.
+
+```sh
+npx vercel@69.10.0 deploy --prod
+```
+
+For an anonymous test deployment, export the database DSN and secret
+locally and run the following. Once the temporary URL is assigned, export
+it as `WP_URL` and redeploy from the same directory to use the public alias
+for login, cookies and links.
+
+```sh
+npx vercel@69.10.0 deploy --temporary --yes --env WP_MYSQL_DSN --env WP_SECRET
+# Set WP_URL to the assigned HTTPS origin, without a trailing slash.
+npx vercel@69.10.0 deploy --temporary --yes --env WP_MYSQL_DSN --env WP_SECRET --env WP_URL
+```
+
+If the CLI reports ENOENT for a generated Go bootstrap, run
+`node scripts/materialize.mjs` and retry the failed command with `--prebuilt`.
+Update the WordPress database options `home` and `siteurl` to the final
+origin. Use a fresh test site since links embedded in existing content may
+still reference the original origin.
+
 ## Scope
 
 This is a single-site example using plain permalinks. The embedded tree is
@@ -92,6 +126,10 @@ real public post and checks it as a guest via REST, the permalink and the home p
 npx playwright install chromium
 npm run test:publish
 ```
+
+To run the same publishing test against a disposable HTTPS deployment,
+explicitly authorize its origin with `WP_TEST_PUBLISH_ORIGIN="$WP_URL" npm run test:publish`.
+Never point the test at a live blog.
 
 WordPress is distributed under the [GNU GPL](WORDPRESS-LICENSE.txt).
 

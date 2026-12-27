@@ -3,22 +3,26 @@ import { chromium } from 'playwright'
 
 const { WP_URL, WP_TEST_USER, WP_TEST_PASSWORD } = process.env
 const url = new URL(WP_URL)
-assert(['localhost', '127.0.0.1'].includes(url.hostname) && url.origin === WP_URL)
+const local = ['localhost', '127.0.0.1'].includes(url.hostname)
+const preview = url.protocol === 'https:' && process.env.WP_TEST_PUBLISH_ORIGIN === url.origin
+assert(url.origin === WP_URL && (local || preview), 'Explicitly allow the HTTPS test origin')
 assert(WP_TEST_USER && WP_TEST_PASSWORD, 'Set WP_TEST_USER and WP_TEST_PASSWORD')
 const browser = await chromium.launch()
 try {
   const page = await browser.newPage({ baseURL: WP_URL })
+  page.setDefaultTimeout(60000)
   await page.route('**/*', route =>
     new URL(route.request().url()).origin === WP_URL ? route.continue() : route.abort())
   await page.goto('/wp-login.php')
+  assert.equal(new URL(await page.locator('#loginform').getAttribute('action'), WP_URL).origin, WP_URL)
   await page.fill('#user_login', WP_TEST_USER)
   await page.fill('#user_pass', WP_TEST_PASSWORD)
   await page.click('#wp-submit')
   await page.waitForURL('**/wp-admin/')
   await page.goto('/wp-admin/post-new.php')
 
-  const title = 'A walk in 東京 ' + Date.now()
-  const body = 'Published with the WordPress block editor.'
+  const title = 'WordPress on go-php · 東京 ' + Date.now()
+  const body = 'This post was written in the WordPress block editor and published through go-php.'
   const editor = page.frameLocator('iframe[name="editor-canvas"]')
   const heading = editor.locator('h1[contenteditable=true]')
   await heading.waitFor()

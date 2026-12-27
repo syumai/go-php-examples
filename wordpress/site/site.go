@@ -26,7 +26,6 @@ var archive []byte
 
 type site struct {
 	files   fs.FS
-	assets  http.Handler
 	db      *database
 	home    *url.URL
 	secret  string
@@ -57,7 +56,7 @@ func open(dsn, home, secret string, install bool) (*site, error) {
 		return nil, err
 	}
 	return &site{
-		files: files, assets: http.FileServerFS(files), home: u, secret: secret,
+		files: files, home: u, secret: secret,
 		db: db, install: install, slots: make(chan struct{}, 2),
 		image: sync.OnceValues(func() (*php.Image, error) {
 			return php.PrepareFS(context.Background(), z)
@@ -66,7 +65,11 @@ func open(dsn, home, secret string, install bool) (*site, error) {
 }
 
 var load = sync.OnceValues(func() (*site, error) {
-	return open(os.Getenv("WP_MYSQL_DSN"), os.Getenv("WP_URL"), os.Getenv("WP_SECRET"), os.Getenv("WP_ALLOW_INSTALL") == "1")
+	home := os.Getenv("WP_URL")
+	if host := os.Getenv("VERCEL_URL"); home == "" && host != "" {
+		home = "https://" + host
+	}
+	return open(os.Getenv("WP_MYSQL_DSN"), home, os.Getenv("WP_SECRET"), os.Getenv("WP_ALLOW_INSTALL") == "1")
 })
 
 func Handle(w http.ResponseWriter, r *http.Request) {
@@ -80,6 +83,7 @@ func Handle(w http.ResponseWriter, r *http.Request) {
 	if raw := q.Get("__wp_path"); raw != "" || r.URL.Path == "/api/index" {
 		r = r.Clone(r.Context())
 		q.Del("__wp_path")
+		q.Del("wp_path")
 		r.URL.Path = "/" + strings.TrimPrefix(raw, "/")
 		if r.URL.Path == "/wp-admin" {
 			r.URL.Path += "/"
@@ -106,8 +110,10 @@ func (s *site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch strings.ToLower(path.Ext(name)) {
 	case ".css", ".js", ".jpg", ".jpeg", ".gif", ".png", ".svg", ".webp", ".ico", ".woff", ".woff2", ".ttf", ".eot", ".avif":
 		if strings.HasPrefix(name, "wp-includes/") || strings.HasPrefix(name, "wp-content/") || strings.HasPrefix(name, "wp-admin/") {
-			if info, err := fs.Stat(s.files, name); err == nil && info.Mode().IsRegular() {
-				s.assets.ServeHTTP(w, r)
+			// ZIP entries cannot seek. ServeContent needs a reader that can
+			// rewind after MIME detection and handle browser range requests.
+			if data, err := fs.ReadFile(s.files, name); err == nil {
+				http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(data))
 				return
 			}
 		}
@@ -130,7 +136,11 @@ func (s *site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		name = "index.php"
 	}
 	w.Header().Set("Cache-Control", "private, no-store")
-	ctx, cancel := context.WithTimeout(r.Context(), 45*time.Second)
+	timeout := 45 * time.Second
+	if s.install && name == "wp-admin/install.php" {
+		timeout = 5 * time.Minute
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), timeout)
 	defer cancel()
 	select {
 	case s.slots <- struct{}{}:
@@ -155,7 +165,7 @@ func (s *site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	req := r.Clone(ctx)
 	req.Host = s.home.Host
 	cfg := php.Config{Image: image, Env: []string{"WP_URL=" + s.home.String(), "WP_DATABASE=" + s.db.name, "WP_SECRET=" + s.secret}}
-	opts := phphttp.Options{DocumentRoot: "wordpress", Setup: func(p *php.PHP) error { return bind(p, conn) }}
+	opts := phphttp.Options{Timeout: timeout, DocumentRoot: "wordpress", Setup: func(p *php.PHP) error { return bind(p, conn) }}
 	opts.Handler(cfg, "wordpress/"+name).ServeHTTP(w, req)
 }
 

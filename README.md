@@ -8,7 +8,7 @@ Run each example from its own directory.
 | --- | --- |
 | [Shop](shop) | Relative includes, script arguments, tests and a single executable with gphp |
 | [Laravel](laravel) | A Go HTTP server running Laravel routes, Blade, form validation and JSON responses |
-| [WordPress](wordpress) | Full WordPress on Next.js with the standard installer, block editor and MySQL or MariaDB |
+| [Next.js + WordPress](wordpress) | Next.js Go Route Handler and Vercel deployment for full WordPress with the standard installer, block editor and MySQL or MariaDB |
 | [Compatibility](compatibility) | Upstream PHPUnit tests, library operations and CLI checks compared with native PHP |
 
 The [test report](compatibility/RESULTS.md) compares 5,338 upstream tests,
