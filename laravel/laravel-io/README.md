@@ -1,51 +1,66 @@
 # Laravel.io application tests
 
-Run the community portal's [upstream Pest tests](https://github.com/laravelio/laravel.io/tree/b9f773bcd49b2e7a2cd06adac5c0c3ab26b2768e/tests)
-against Laravel 13.49.0 and PHP 8.6.1. The script checks out the pinned app in a
-temporary directory, installs its locked dependencies, and clears generated
-files between runs. It checks the exit status and exact PHPUnit summary.
+Run the [community portal's Pest tests](https://github.com/laravelio/laravel.io/tree/b9f773bcd49b2e7a2cd06adac5c0c3ab26b2768e/tests)
+with Laravel 13.49.0 and PHP 8.6.1. The same [test selection](suites.txt)
+runs through the Go library, gphp and native PHP CLI. Each process uses a
+new SQLite database in memory. PHP handles session cookie encryption through
+its OpenSSL extension in all three runs.
 
-| Runtime | Tests passed | Assertions |
-| --- | ---: | ---: |
-| gphp | 72 | 134 |
-| go-php with the test-only cookie adapter | 74 | 138 |
-| PHP CLI with OpenSSL | 74 | 138 |
+The [published interpreter](https://github.com/syumai/go-php/commit/1fdce12b15a86750e7fd42e584a0c3c6bdd4c4b7)
+includes PDO SQLite and OpenSSL. The example uses no PHP function replacements.
 
-The 72 common cases cover the complete Unit directory, Markdown conversion,
-HTML sanitization, the sitemap Artisan command and the user model. The
-command test uses Laravel.io's own mock for the crawler. Two additional
-HTTP tests send requests to the old pastebin URLs through Laravel's kernel
-and check the redirects. No external website is contacted for the redirects.
+| Runtime | Passed | Assertions | Errors | Skips | PHPUnit time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| go-php | 222 | 509 | 0 | 0 | 15.748 s |
+| gphp | 222 | 509 | 0 | 0 | 15.707 s |
+| PHP CLI | 222 | 509 | 0 | 0 | 5.313 s |
+
+Times are from one run on macOS arm64 with Go 1.27.5 and cgo disabled.
+They exclude dependency installation and compilation.
 
 ## Reproduce
 
-Use Go 1.25+, Git, Composer 2 and PHP CLI with the extensions required by
-the lockfile. Run from this directory on a machine where you trust the
-upstream code. The script downloads dependencies and runs application code.
+Use Go 1.25+, Git, Composer 2 and PHP CLI with PDO SQLite, OpenSSL and the
+extensions required by the app's lockfile. Run from this directory on a
+machine where you trust the upstream code.
 
 ```sh
-go test .
 ./check.sh
 ```
 
-The app declares PHP 8.5.*. To compare both interpreters on PHP 8.6.1,
-Composer ignores the PHP upper bound during installation. These results
-cover the selected cases on that version. The script leaves the app,
-its tests and its lockfile unchanged.
+The script checks out a pinned revision into a temporary directory and
+installs its locked dependencies. The app declares PHP 8.5.*. Composer
+ignores the PHP upper bound for this PHP 8.6.1 comparison. The script
+cleans generated files between runs and checks exit codes, exact test
+and assertion counts, and the upstream source diff.
 
-## Runtime differences
+## Database setup
 
-The runner sets PHP_PATH so Symfony can look up the PHP executable without
-starting a shell. TMPDIR points to the guest temporary directory. The tests
-run inside a single Pest process.
+Laravel.io keeps its early schema in a MySQL dump. The later migrations
+assume those tables already exist. The script adds [one migration](sqlite.php)
+to the temporary checkout. It translates the dump's table definitions,
+foreign keys and indexes for SQLite. Laravel creates the migration repository
+and runs the remaining upstream migrations. The application and its test
+files stay unchanged.
 
-The HTTP redirects write encrypted session cookies. The embedded PHP build
-lacks OpenSSL. For these tests, main.go supplies the specific AES-256-CBC
-encryption operation via Go's crypto/aes and crypto/cipher. Laravel handles
-the session, IV generation and message authentication. The adapter has no
-decryption support. Keep it confined to this test harness. The Go tests
-compare its output with PHP CLI for three input lengths.
+The [Go runner](main.go) exposes only the CLI and test environment settings
+to the guest. PHP_PATH keeps Symfony from launching a shell to locate the
+PHP executable. TMPDIR points to a guest path. The runner sets DB_CONNECTION
+to sqlite and DB_DATABASE to :memory:.
 
-Database-backed scenarios, browser tests and production startup are outside
-this selection. The published go-php build lacks PDO. Running the full
-portal requires additional extensions and services.
+## Coverage
+
+The selection covers all Unit tests, all Integration files except
+GenerateSocialShareImageTest.php, and the User and PastebinRedirect
+Feature tests. It exercises Markdown and HTML processing, the sitemap
+Artisan command, Eloquent models and queries, the article API,
+validation and jobs. It includes creating and
+updating articles, submitting drafts for approval, creating replies,
+deleting threads and exercising Laravel's HTTP redirects.
+
+A separate 224-test run including GenerateSocialShareImageTest.php
+reported one error because GD lacks the FreeType function imageftbbox().
+The upstream suite explicitly skips the other test in that file.
+
+This is a SQLite compatibility check. It does not cover MySQL-specific
+behavior, browser tests, production deployment or the entire upstream suite.

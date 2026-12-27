@@ -11,27 +11,29 @@ composer --working-dir="$work/app" install --no-interaction --no-plugins --no-sc
     --prefer-dist --no-progress --ignore-platform-req=php+
 go build -o "$work/check" .
 go build -o "$work/gphp" github.com/syumai/go-php/cmd/gphp
+cp sqlite.php "$work/baseline.php"
+set -- --colors=never
+while IFS= read -r suite; do
+    set -- "$@" "$suite"
+done < suites.txt
 cd "$work/app"
 run_suite() {
     label=$1
-    expected=$2
-    shift 2
+    shift
+    # Only clear generated files inside the disposable upstream checkout.
+    git clean -qfdx -e vendor/
+    cp "$work/baseline.php" database/migrations/2024_01_01_000000_sqlite.php
     echo "Running $label"
     if ! "$@" >"$work/output" 2>&1; then
         cat "$work/output"
         exit 1
     fi
     cat "$work/output"
-    grep -Fxq "OK ($expected)" "$work/output"
+    grep -Fxq 'OK (222 tests, 509 assertions)' "$work/output"
     git diff --exit-code -- tests app composer.lock
 }
-set -- --colors=never tests/Unit tests/Integration/Markdown tests/Integration/Helpers \
-    tests/Integration/Commands/GenerateSitemapTest.php tests/Feature/UserTest.php
-run_suite gphp '72 tests, 134 assertions' env -i PHP_PATH=/gphp TMPDIR=/tmp \
+run_suite gphp env -i PHP_PATH=/gphp TMPDIR=/tmp DB_CONNECTION=sqlite DB_DATABASE=:memory: \
     "$work/gphp" run -root . vendor/bin/pest "$@"
-git clean -qfdx -e vendor/
-set -- "$@" tests/Feature/PastebinRedirectTest.php
-run_suite go-php '74 tests, 138 assertions' "$work/check" "$PWD" "$@"
-# Native PHP gets a clean tree without the guest's cached paths.
-git clean -qfdx -e vendor/
-run_suite 'PHP CLI' '74 tests, 138 assertions' php vendor/bin/pest "$@"
+run_suite go-php "$work/check" "$PWD" "$@"
+run_suite 'PHP CLI' env -i PATH="$PATH" TMPDIR="$work" DB_CONNECTION=sqlite DB_DATABASE=:memory: \
+    "$(command -v php)" vendor/bin/pest "$@"

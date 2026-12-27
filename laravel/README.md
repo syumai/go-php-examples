@@ -36,7 +36,7 @@ on localhost. Laravel needs write access to bootstrap/cache and storage.
 ## Build a standalone server
 
 ```sh
-go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261227000314-81594ab485c5
+go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261227111043-1fdce12b15a8
 export PATH="$(go env GOPATH)/bin:$PATH"
 gphp run artisan route:list --json
 mkdir -p ../bin
@@ -51,4 +51,4 @@ packaging. The compatibility tests use additional development packages.
 
 ## Upstream application tests
 
-[Laravel.io](laravel-io) runs tests from the community portal, including HTTP redirects and an Artisan command.
+[Laravel.io](laravel-io) runs tests from the community portal, including SQLite-backed article creation, API requests and encrypted session cookies.

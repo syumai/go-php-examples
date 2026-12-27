@@ -25,7 +25,7 @@ separate instructions.
 | Example | What it demonstrates |
 | --- | --- |
 | [Laravel](laravel) | A Go HTTP server running Laravel routes, Blade, form validation and JSON responses |
-| [Laravel.io](laravel/laravel-io) | Run the community portal’s own Pest tests with gphp, go-php and native PHP |
+| [Laravel.io](laravel/laravel-io) | Run 222 upstream Pest tests using PDO SQLite and OpenSSL with gphp, go-php and PHP CLI |
 | [Next.js + WordPress](wordpress) | Next.js Go Route Handler and Vercel deployment for full WordPress with the standard installer, block editor and MySQL or MariaDB |
 | [Symfony + Twig](symfony) | Match a route with Symfony Routing, read the request with HttpFoundation and render a Twig view. |
 | [Slim](slim) | Filter cycling routes with a PSR-7 JSON API. |
