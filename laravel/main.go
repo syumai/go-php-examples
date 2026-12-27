@@ -2,7 +2,6 @@
 package main
 
 import (
-	"context"
 	"flag"
 	"log"
 	"net/http"
@@ -19,15 +18,10 @@ func main() {
 	if _, err := os.Stat("vendor/autoload.php"); err != nil {
 		log.Fatal("Run composer install in the laravel directory first.")
 	}
-	ctx := context.Background()
-	rt, err := php.NewWithConfig(ctx, php.Config{Root: "."})
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer rt.Close(ctx)
+	cfg := php.Config{Root: "."}
 	server := http.Server{
 		Addr:              *addr,
-		Handler:           phphttp.Handler(rt, "public/index.php"),
+		Handler:           phphttp.Handler(cfg, "public/index.php"),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,
 	}

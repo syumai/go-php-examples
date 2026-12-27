@@ -36,7 +36,7 @@ on localhost. Laravel needs write access to bootstrap/cache and storage.
 ## Build a standalone server
 
 ```sh
-go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261226235512-d1181a72c40c
+go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261227000314-81594ab485c5
 export PATH="$(go env GOPATH)/bin:$PATH"
 gphp run artisan route:list --json
 mkdir -p ../bin

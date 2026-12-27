@@ -35,7 +35,7 @@ type bridge struct {
 	failed   bool
 }
 
-func (b *bridge) bind(rt *php.Runtime) error {
+func (b *bridge) bind(rt *php.PHP) error {
 	return rt.Bind("wp_go_query", func(ctx context.Context, args []php.Value) (php.Value, error) {
 		if len(args) != 1 {
 			return php.Value{}, errors.New("missing query")

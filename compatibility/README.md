@@ -20,7 +20,7 @@ commands in this directory with a clean checkout. Use a development machine
 where you trust the locked packages and upstream tests.
 
 ```sh
-go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261226235512-d1181a72c40c
+go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261227000314-81594ab485c5
 export PATH="$(go env GOPATH)/bin:$PATH"
 for project in . tools phpunit9 phpunit11 ../laravel; do
     composer --working-dir="$project" install --prefer-dist --no-interaction --no-scripts

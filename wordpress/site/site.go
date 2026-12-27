@@ -127,28 +127,34 @@ func render(w http.ResponseWriter, r *http.Request, db *sql.DB) {
 		b.tx = tx
 	}
 	data, _ := json.Marshal(in)
-	prefix := fmt.Sprintf("<?php $selected=%d; $request=json_decode(base64_decode('%s')); ?>", id, base64.StdEncoding.EncodeToString(data))
+	prefix := fmt.Sprintf("$selected=%d; $request=json_decode(base64_decode('%s')); ?>", id, base64.StdEncoding.EncodeToString(data))
 	image, err := core()
 	if err != nil {
 		http.Error(w, "Core unavailable", 503)
 		return
 	}
-	rt, err := php.NewWithConfig(ctx, php.Config{Image: image})
+	var shutdown strings.Builder
+	rt, err := php.New(php.Config{Image: image, Stdout: &shutdown})
 	if err != nil {
 		http.Error(w, "Unavailable", 503)
 		return
 	}
-	defer rt.Close(ctx)
 	if err = b.bind(rt); err != nil {
+		rt.Close()
 		http.Error(w, "Binding failed", 500)
 		return
 	}
-	result, err := rt.Run(ctx, prefix+document)
+	result, err := rt.Eval(ctx, prefix+document)
+	if code, ok := php.ExitCode(err); ok && code == 0 {
+		err = nil
+	}
+	closeErr := rt.Close()
+	result.Stdout += shutdown.String()
 	if b.failed {
 		http.Error(w, "Database unavailable", 503)
 		return
 	}
-	if err != nil || result.Status != 0 {
+	if err != nil || closeErr != nil || result.Error != nil {
 		http.Error(w, "Rendering failed", 500)
 		return
 	}

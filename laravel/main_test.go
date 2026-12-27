@@ -11,13 +11,8 @@ import (
 )
 
 func TestLaravel(t *testing.T) {
-	ctx := t.Context()
-	rt, err := php.NewWithConfig(ctx, php.Config{Root: "."})
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer rt.Close(ctx)
-	handler := phphttp.Handler(rt, "public/index.php")
+	cfg := php.Config{Root: "."}
+	handler := phphttp.Handler(cfg, "public/index.php")
 	for _, tc := range []struct {
 		name, method, url, body string
 		status                  int

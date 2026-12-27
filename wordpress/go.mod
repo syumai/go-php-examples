@@ -6,7 +6,7 @@ toolchain go1.27.5
 
 require (
 	github.com/lib/pq v1.12.3
-	github.com/syumai/go-php v0.0.0-20261226235512-d1181a72c40c
+	github.com/syumai/go-php v0.0.0-20261227000314-81594ab485c5
 	modernc.org/sqlite v1.64.0
 )
 
