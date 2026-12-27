@@ -48,3 +48,7 @@ Only the executable is needed on the target machine. Run
 `./check-binary.sh` to build and test from a temporary directory. Use
 a clean checkout without secrets and install production dependencies before
 packaging. The compatibility tests use additional development packages.
+
+## Upstream application tests
+
+[Laravel.io](laravel-io) runs tests from the community portal, including HTTP redirects and an Artisan command.
