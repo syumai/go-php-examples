@@ -193,6 +193,23 @@ Never point the test at a live blog.
 
 WordPress is distributed under the [GNU GPL](WORDPRESS-LICENSE.txt).
 
+### Uncached application benchmark
+
+To isolate PHP and the SQL bridge, run the handler directly against an
+installed English test site using the default theme. Set `WP_TEST_MYSQL_DSN`,
+`WP_URL`, `WP_SECRET`, `WP_TEST_USER` and `WP_TEST_PASSWORD`. Pick a public
+post the test account can edit. Logging in creates a session and opening
+the editor can update the edit lock, so use a disposable database.
+
+```sh
+WP_BENCH_POST=5 GOMAXPROCS=2 go test ./site -run '^$' -bench '^BenchmarkApp$' -benchtime=3x -count=5
+```
+
+The benchmark disables the page cache, logs in before timing, then exercises
+the home page, article, REST posts, dashboard and block editor. It checks
+the status and content of each response. See the [go-php runtime results](https://github.com/syumai/go-php/blob/e1e935c/bench/WORDPRESS.md#runtime-tuning-with-page-caching-disabled)
+for the before and after comparison with local MariaDB.
+
 ### Local benchmark snapshot
 
 On an Apple M2 Pro with a local MariaDB socket, five iterations per route
