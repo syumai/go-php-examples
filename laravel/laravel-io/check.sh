@@ -12,7 +12,7 @@ composer --working-dir="$work/app" install --no-interaction --no-plugins --no-sc
 go build -o "$work/check" .
 go build -o "$work/gphp" github.com/syumai/go-php/cmd/gphp
 cp sqlite.php "$work/baseline.php"
-set -- --colors=never
+set -- --colors=never --display-skipped
 while IFS= read -r suite; do
     set -- "$@" "$suite"
 done < suites.txt
@@ -29,7 +29,9 @@ run_suite() {
         exit 1
     fi
     cat "$work/output"
-    grep -Fxq 'OK (222 tests, 509 assertions)' "$work/output"
+    # Only the image comparison disabled in upstream's source may be skipped.
+    grep -Fq 'GenerateSocialShareImageTest::__pest_evaluable_social_image_is_generated_for_articles' "$work/output"
+    grep -Fxq 'Tests: 224, Assertions: 514, Skipped: 1.' "$work/output"
     git diff --exit-code -- tests app composer.lock
 }
 run_suite gphp env -i PHP_PATH=/gphp DB_CONNECTION=sqlite DB_DATABASE=:memory: \

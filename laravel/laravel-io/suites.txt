@@ -16,6 +16,7 @@ tests/Integration/Jobs/DeleteRepliesTest.php
 tests/Integration/Jobs/DeleteThreadTest.php
 tests/Integration/Jobs/DeleteUserTest.php
 tests/Integration/Jobs/DeleteUserThreadsTest.php
+tests/Integration/Jobs/GenerateSocialShareImageTest.php
 tests/Integration/Jobs/LikeArticleTest.php
 tests/Integration/Jobs/LikeReplyTest.php
 tests/Integration/Jobs/LikeThreadTest.php

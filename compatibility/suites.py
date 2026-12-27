@@ -3,7 +3,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent
 suites = {
-    "laravel/framework": "Config/Repository Container/Container Container/ContainerCall Routing/RouteUri Routing/RouteAction Routing/RouteCollection Support/SupportArr Support/SupportCollection Support/SupportHtmlString Encryption/Encrypter Database/DatabaseSQLiteBuilder Database/DatabaseSQLiteProcessor Database/DatabaseSQLiteQueryGrammar Database/DatabaseSQLiteSchemaGrammar Database/DatabaseQueryBuilder Database/DatabaseConnection",
+    "laravel/framework": "Hashing/Hasher Config/Repository Container/Container Container/ContainerCall Routing/RouteUri Routing/RouteAction Routing/RouteCollection Support/SupportArr Support/SupportCollection Support/SupportHtmlString Encryption/Encrypter Database/DatabaseSQLiteBuilder Database/DatabaseSQLiteProcessor Database/DatabaseSQLiteQueryGrammar Database/DatabaseSQLiteSchemaGrammar Database/DatabaseQueryBuilder Database/DatabaseConnection",
     "symfony/routing": "Route RouteCollection RouteCompiler RequestContext Matcher/UrlMatcher Generator/UrlGenerator CompiledRoute Router",
     "symfony/http-foundation": "ParameterBag HeaderBag RequestStack JsonResponse Cookie Request Response AcceptHeaderItem AcceptHeader FileBag InputBag RedirectResponse ResponseHeaderBag ServerBag StreamedJsonResponse StreamedResponse TargetedCacheControl UriSigner UrlHelper",
     "symfony/http-kernel": "Controller/ArgumentResolver Controller/ControllerResolver Event/ControllerEvent Event/ExceptionEvent Exception/HttpException",

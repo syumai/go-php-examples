@@ -6,21 +6,21 @@ runs through the Go library, gphp and native PHP CLI. Each process uses a
 new SQLite database in memory. PHP handles session cookie encryption through
 its OpenSSL extension in all three runs.
 
-The [published interpreter](https://github.com/syumai/go-php/commit/241fb990c2edc35b42b89bf49b9a7a31b171ecf7)
-includes PDO SQLite and OpenSSL. The example uses no PHP function replacements.
+The [published interpreter](https://github.com/syumai/go-php/commit/ecf7a9933c4415118517a0ab6a132324f373f3d2)
+includes PDO SQLite, OpenSSL and GD with FreeType. The example uses no PHP function replacements.
 
 | Runtime | Passed | Assertions | Errors | Skips | PHPUnit time |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| go-php | 222 | 509 | 0 | 0 | 31.364 s |
-| gphp | 222 | 509 | 0 | 0 | 26.631 s |
-| PHP CLI | 222 | 509 | 0 | 0 | 14.246 s |
+| go-php | 223 | 514 | 0 | 1 | 14.813 s |
+| gphp | 223 | 514 | 0 | 1 | 14.892 s |
+| PHP CLI | 223 | 514 | 0 | 1 | 4.991 s |
 
 Times are from one run on macOS arm64 with Go 1.27.5 and cgo disabled.
-The compatibility matrix ran concurrently. These times exclude dependency installation and compilation and are not isolated benchmarks.
+These times exclude dependency installation and compilation and are not isolated benchmarks.
 
 ## Reproduce
 
-Use Go 1.25+, Git, Composer 2 and PHP CLI with PDO SQLite, OpenSSL and the
+Use Go 1.25+, Git, Composer 2 and PHP CLI with GD (FreeType), PDO SQLite, OpenSSL and the
 extensions required by the app's lockfile. Run from this directory on a
 machine where you trust the upstream code.
 
@@ -50,17 +50,16 @@ to sqlite and DB_DATABASE to :memory:.
 
 ## Coverage
 
-The selection covers all Unit tests, all Integration files except
-GenerateSocialShareImageTest.php, and the User and PastebinRedirect
+The selection covers all Unit tests, all Integration files, and the User and PastebinRedirect
 Feature tests. It exercises Markdown and HTML processing, the sitemap
 Artisan command, Eloquent models and queries, the article API,
 validation and jobs. It includes creating and
 updating articles, submitting drafts for approval, creating replies,
 deleting threads and exercising Laravel's HTTP redirects.
 
-A separate 224-test run including GenerateSocialShareImageTest.php
-reported one error because GD lacks the FreeType function imageftbbox().
-The upstream suite explicitly skips the other test in that file.
+GenerateSocialShareImageTest exercises GD and FreeType using the application's
+font. The upstream suite explicitly skips the article image test on every
+runtime. The runner checks the identity of the skipped test.
 
 This is a SQLite compatibility check. It does not cover MySQL-specific
 behavior, browser tests, production deployment or the entire upstream suite.

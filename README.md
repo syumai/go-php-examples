@@ -25,7 +25,7 @@ separate instructions.
 | Example | What it demonstrates |
 | --- | --- |
 | [Laravel](laravel) | A Go HTTP server running Laravel routes, Blade, form validation and JSON responses |
-| [Laravel.io](laravel/laravel-io) | Run 222 upstream Pest tests using PDO SQLite and OpenSSL with gphp, go-php and PHP CLI |
+| [Laravel.io](laravel/laravel-io) | Run 224 upstream Pest tests (one upstream skip) using FreeType, PDO SQLite and OpenSSL with gphp, go-php and PHP CLI |
 | [Next.js + WordPress](wordpress) | Next.js Go Route Handler and Vercel deployment for full WordPress with the standard installer, block editor and MySQL or MariaDB |
 | [Symfony + Twig](symfony) | Match a route with Symfony Routing, read the request with HttpFoundation and render a Twig view. |
 | [Slim](slim) | Filter cycling routes with a PSR-7 JSON API. |
@@ -46,7 +46,7 @@ separate instructions.
 
 ## Compatibility
 
-The [test report](compatibility/RESULTS.md) compares 9,955 upstream tests,
+The [test report](compatibility/RESULTS.md) compares 9,968 upstream tests,
 55 library operations and 11 CLI commands with native PHP.
 
 The framework examples use different PHP extension subsets. See each README for

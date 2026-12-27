@@ -5,22 +5,22 @@ compiled into gphp. The report covers selected upstream tests, individual
 library operations and offline CLI commands. Each process gets a separate
 temporary directory. A successful check applies to the named operation.
 
-On macOS arm64 the selected suites reported 9,955 tests on each runtime,
-with no failures or errors. PHP CLI recorded 23,836 assertions, nine skips
-and six risky tests. gphp recorded 23,829 assertions, 11 skips and the
+On macOS arm64 the selected suites reported 9,968 tests on each runtime,
+with no failures or errors. PHP CLI recorded 23,870 assertions, nine skips
+and six risky tests. gphp recorded 23,863 assertions, 11 skips and the
 same six risky tests. The additional skips require intl and GMP. All 55
 library checks succeeded. All 11 CLI commands succeeded on both runtimes.
 
 ## Reproduce
 
 Use Git, Python 3.10+, Go 1.25+ and Composer 2 with PHP 8.6.1. The native
-reference run uses a full PHP installation including GD, BCMath, GMP, intl,
+reference run uses a full PHP installation including GD with FreeType, Argon2, BCMath, GMP, intl,
 PDO SQLite, OpenSSL, DOM, libxml, mbstring, XML, XMLWriter, ZIP and zlib. Run these
 commands in this directory with a clean checkout. Use a development machine
 where you trust the locked packages and upstream tests.
 
 ```sh
-go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261227111812-241fb990c2ed
+go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261227115547-ecf7a9933c44
 export PATH="$(go env GOPATH)/bin:$PATH"
 for project in . tools phpunit9 phpunit11 ../laravel; do
     composer --working-dir="$project" install --prefer-dist --no-interaction --no-scripts
@@ -49,13 +49,13 @@ the baseline. The runner never updates it automatically.
 
 [fetch.py](fetch.py) checks out the exact source references in composer.lock
 and copies upstream test trees into upstream/. Many Composer release archives
-omit these files. [suites.py](suites.py) lists the 154 complete test files
+omit these files. [suites.py](suites.py) lists the 155 complete test files
 selected from 13 packages. No individual assertions are rewritten or filtered.
 The selection focuses on framework code that runs in one process without
 external services.
 
 - Laravel covers configuration, container resolution, routing, arrays,
-  collections, encryption, query building and SQLite grammars. Its run uses `gphp run -collation` for the
+  collections, Argon2i and Argon2id hashing, encryption, query building and SQLite grammars. Its run uses `gphp run -collation` for the
   comparison subset of Collator backed by Go x/text. The full intl extension
   remains unavailable. Testbench supplies the framework's version helpers.
 - Symfony covers routing, requests and responses, kernel events, controller
@@ -104,7 +104,7 @@ gphp run check.php symfony/http-kernel
   HS256 and RS256. Symfony Filesystem creates, reads and removes a file
   using the guest's default temporary directory without setting TMPDIR.
 - Additional exploratory runs outside the selection found unsupported
-  Argon2 hashing in Laravel, subprocess-based stream tests in Slim and
+  subprocess-based stream tests in Slim and
   Guzzle, and differences in Symfony IpUtils IPv6 formatting. The
   [Laravel.io application tests](../laravel/laravel-io) have their own
   database setup and counts.

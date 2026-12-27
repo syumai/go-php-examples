@@ -1,7 +1,7 @@
 {
   "laravel/framework": {
-    "tests": 1762,
-    "assertions": 8016,
+    "tests": 1775,
+    "assertions": 8050,
     "skipped": 0,
     "risky": 0,
     "assertion_gap": 0,

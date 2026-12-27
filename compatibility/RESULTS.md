@@ -6,7 +6,7 @@ Each row runs in a new process. See [the methodology](README.md) for scope and f
 
 | Package | Check | PHP CLI | gphp |
 | --- | --- | --- | --- |
-| laravel/framework v13.49.0 | 16 files on PHPUnit 13.5.6 | Tests: 1762, Assertions: 8016, PHPUnit Deprecations: 1. | Tests: 1762, Assertions: 8016, PHPUnit Deprecations: 1. |
+| laravel/framework v13.49.0 | 17 files on PHPUnit 13.5.6 | Tests: 1775, Assertions: 8050, PHPUnit Deprecations: 1. | Tests: 1775, Assertions: 8050, PHPUnit Deprecations: 1. |
 | symfony/routing v8.2.2 | 8 files on PHPUnit 13.5.6 | Tests: 596, Assertions: 1261, PHPUnit Deprecations: 1. | Tests: 596, Assertions: 1261, PHPUnit Deprecations: 1. |
 | symfony/http-foundation v8.2.2 | 19 files on PHPUnit 13.5.6 | Tests: 1502, Assertions: 3043, PHPUnit Deprecations: 1, Skipped: 1. | Tests: 1502, Assertions: 3037, PHPUnit Deprecations: 1, Skipped: 2. |
 | symfony/http-kernel v8.2.2 | 5 files on PHPUnit 13.5.6 | Tests: 126, Assertions: 212, PHPUnit Deprecations: 1. | Tests: 126, Assertions: 212, PHPUnit Deprecations: 1. |
