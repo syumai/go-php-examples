@@ -32,10 +32,16 @@ try {
   await page.keyboard.press('Enter')
   await page.keyboard.insertText(body)
   await page.locator('button.editor-post-publish-panel__toggle').click()
+  // Exercise invalidation by visiting both public views before the change.
+  const guest = await browser.newContext({ baseURL: WP_URL })
+  for (const path of ['/', '/?rest_route=/wp/v2/posts']) {
+    const before = await guest.request.get(path)
+    assert.equal(before.status(), 200)
+    assert.ok(!(await before.text()).includes(title))
+  }
   await page.locator('button.editor-post-publish-button').click()
   await page.getByText('Post published.', { exact: true }).first().waitFor()
 
-  const guest = await browser.newContext({ baseURL: WP_URL })
   const posts = await guest.request.get('/?rest_route=/wp/v2/posts')
   assert.equal(posts.status(), 200)
   const post = (await posts.json()).find(p => p.title.rendered === title)

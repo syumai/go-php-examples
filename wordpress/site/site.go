@@ -32,6 +32,7 @@ type site struct {
 	image   func() (*php.Image, error)
 	install bool
 	slots   chan struct{}
+	cache   *pageCache
 }
 
 func open(dsn, home, secret string, install bool) (*site, error) {
@@ -55,7 +56,11 @@ func open(dsn, home, secret string, install bool) (*site, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &site{
+	var cache *pageCache
+	if !install && os.Getenv("WP_PAGE_CACHE") == "1" {
+		cache = &pageCache{}
+	}
+	return &site{cache: cache,
 		files: files, home: u, secret: secret,
 		db: db, install: install, slots: make(chan struct{}, 2),
 		image: sync.OnceValues(func() (*php.Image, error) {
@@ -113,6 +118,7 @@ func (s *site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			// ZIP entries cannot seek. ServeContent needs a reader that can
 			// rewind after MIME detection and handle browser range requests.
 			if data, err := fs.ReadFile(s.files, name); err == nil {
+				w.Header().Set("Cache-Control", "public, max-age=86400, s-maxage=86400")
 				http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(data))
 				return
 			}
@@ -142,6 +148,27 @@ func (s *site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), timeout)
 	defer cancel()
+	m := &metrics{start: time.Now()}
+	var key, version string
+	state := "bypass"
+	if s.cache != nil {
+		key = publicKey(r)
+	}
+	if key != "" {
+		start := time.Now()
+		var err error
+		version, err = revision(ctx, s.db.pool)
+		m.queries++
+		m.db += time.Since(start)
+		if err != nil {
+			key = ""
+		} else if p, ok := s.cache.get(key, version); ok {
+			m.send(w, 200, p.header, p.body, "hit")
+			return
+		} else {
+			state = "miss"
+		}
+	}
 	select {
 	case s.slots <- struct{}{}:
 		defer func() { <-s.slots }()
@@ -155,6 +182,17 @@ func (s *site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "WordPress files unavailable", 500)
 		return
 	}
+	// WordPress builds these bundles from its script registry and files.
+	// Neither loader bootstraps wp-settings.php or accesses the database.
+	if name == "wp-admin/load-styles.php" || name == "wp-admin/load-scripts.php" {
+		if r.Method != "GET" && r.Method != "HEAD" {
+			http.Error(w, "Method not allowed", 405)
+			return
+		}
+		w.Header().Del("Cache-Control")
+		phphttp.Options{DocumentRoot: "wordpress"}.Handler(php.Config{Image: image}, "wordpress/"+name).ServeHTTP(w, r.WithContext(ctx))
+		return
+	}
 	conn, err := s.db.pool.Conn(ctx)
 	if err != nil {
 		log.Print(err)
@@ -165,8 +203,20 @@ func (s *site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	req := r.Clone(ctx)
 	req.Host = s.home.Host
 	cfg := php.Config{Image: image, Env: []string{"WP_URL=" + s.home.String(), "WP_DATABASE=" + s.db.name, "WP_SECRET=" + s.secret}}
-	opts := phphttp.Options{Timeout: timeout, DocumentRoot: "wordpress", Setup: func(p *php.PHP) error { return bind(p, conn) }}
-	opts.Handler(cfg, "wordpress/"+name).ServeHTTP(w, req)
+	opts := phphttp.Options{Timeout: timeout, DocumentRoot: "wordpress", Setup: func(p *php.PHP) error { return bind(p, conn, m) }}
+	out := &response{header: make(http.Header), status: 200}
+	opts.Handler(cfg, "wordpress/"+name).ServeHTTP(out, req)
+	if s.cache != nil && m.dirty {
+		start := time.Now()
+		if err := invalidate(ctx, conn); err != nil {
+			log.Print("WordPress cache invalidation failed: ", err)
+		}
+		m.queries++
+		m.db += time.Since(start)
+	} else if key != "" && out.cacheable() {
+		s.cache.put(key, page{revision: version, expires: time.Now().Add(30 * time.Second), header: out.header, body: out.Bytes()})
+	}
+	m.send(w, out.status, out.header, out.Bytes(), state)
 }
 
 func allowed(name string, install bool) bool {

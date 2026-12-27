@@ -18,7 +18,6 @@ define('DISALLOW_FILE_MODS', true);
 define('WP_HTTP_BLOCK_EXTERNAL', true);
 define('WP_DEBUG', false);
 define('WP_DEBUG_DISPLAY', false);
-define('CONCATENATE_SCRIPTS', false);
 foreach (['AUTH', 'SECURE_AUTH', 'LOGGED_IN', 'NONCE'] as $type) {
     foreach (['KEY', 'SALT'] as $suffix) {
         $name = $type . '_' . $suffix;

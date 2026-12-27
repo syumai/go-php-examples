@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"strings"
+	"time"
 
 	"github.com/go-sql-driver/mysql"
 	php "github.com/syumai/go-php"
@@ -87,7 +88,7 @@ func query(ctx context.Context, c *sql.Conn, q string) (reply, error) {
 	}
 }
 
-func bind(p *php.PHP, c *sql.Conn) error {
+func bind(p *php.PHP, c *sql.Conn, m *metrics) error {
 	return p.Bind("wp_go_query", func(ctx context.Context, args []php.Value) (php.Value, error) {
 		if len(args) != 1 {
 			return php.Value{}, errors.New("missing query")
@@ -100,7 +101,13 @@ func bind(p *php.PHP, c *sql.Conn) error {
 		if err != nil {
 			return php.Value{}, err
 		}
+		start := time.Now()
 		result, err := query(ctx, c, string(sqlText))
+		m.queries++
+		m.db += time.Since(start)
+		if result.Affected > 0 {
+			m.dirty = true
+		}
 		if err != nil {
 			result = reply{Error: err.Error()}
 		}

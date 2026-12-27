@@ -75,7 +75,8 @@ that database. Stop the server and unset `WP_ALLOW_INSTALL`.
 Set `WP_MYSQL_DSN`, `WP_SECRET` and `WP_URL` in the Vercel project before
 deploying. Use the public HTTPS origin for `WP_URL`. Without an explicit
 origin the example uses `VERCEL_URL`, which can require Vercel authentication.
-Use the same secret across instances. Choose a function region near the DB.
+Use the same secret across instances. Choose a function region near the DB. For this sample, set
+`WP_PAGE_CACHE=1` to enable the public page cache described below.
 
 ```sh
 npx vercel@69.10.0 deploy --prod
@@ -89,7 +90,7 @@ for login, cookies and links.
 ```sh
 npx vercel@69.10.0 deploy --temporary --yes --env WP_MYSQL_DSN --env WP_SECRET
 # Set WP_URL to the assigned HTTPS origin, without a trailing slash.
-npx vercel@69.10.0 deploy --temporary --yes --env WP_MYSQL_DSN --env WP_SECRET --env WP_URL
+npx vercel@69.10.0 deploy --temporary --yes --env WP_MYSQL_DSN --env WP_SECRET --env WP_URL --env WP_PAGE_CACHE=1
 ```
 
 If the CLI reports ENOENT for a generated Go bootstrap, run
@@ -97,6 +98,65 @@ If the CLI reports ENOENT for a generated Go bootstrap, run
 Update the WordPress database options `home` and `siteurl` to the final
 origin. Use a fresh test site since links embedded in existing content may
 still reference the original origin.
+
+## Performance on Vercel
+
+Static files use a one-day browser and CDN cache. WordPress combines
+registered admin styles and scripts using its own loaders. Those two
+endpoints run without a database connection. Rebuild the bundle when
+changing assets and change their versioned URLs to avoid stale browser copies.
+
+Set `WP_PAGE_CACHE=1` on every instance of this single-site example to
+reuse anonymous GET responses. Leave it unset for sites with personalized
+themes or plugins. Installation always disables the page cache.
+
+- Only the home page, plain numeric post links and the default REST posts
+  list qualify. Cookies, authorization, nonces, Origin and preview parameters
+  bypass the cache. Errors and responses setting cookies are excluded.
+- Each warm instance keeps at most 32 entries of up to 512 KiB for 30 seconds.
+  Every lookup checks a shared revision in `wp_options`. The Go database
+  bridge advances it after a request changes rows. A direct database edit
+  or a failed revision update can leave an entry stale until expiry.
+- Dynamic responses remain private with `no-store` at the browser and CDN.
+  Inspect `Server-Timing` for the application time, database time, SQL count
+  and page cache status. A CDN miss can still be an application cache hit.
+
+### Deployment measurements
+
+These observations used the same temporary Vercel URL, a Tokyo client, a
+Go function in Portland and a TiDB Cloud Zero database. The test site
+contained three published posts. The baseline was the sample before page
+caching, asset caching and admin script concatenation.
+
+| Chromium navigation | Before | After |
+| --- | ---: | ---: |
+| Home, second visit | 1,468 ms | 402 ms |
+| Article, second visit | 1,614 ms | 369 ms |
+| Login form, first visit | 931 ms | 1,302 ms |
+| Dashboard, second visit | 2,119 ms | 1,654 ms |
+| Block editor, first visit after dashboard | 3,660 ms | 2,181 ms |
+
+These are individual navigation load times, not editor readiness times.
+Each run used a fresh Chromium context after the HTTP benchmark. Dashboard
+resources transferred over the network fell from 99 to zero on the second
+visit. Editor resource transfers fell from 137 to 33. Login and admin HTML
+always execute PHP. The first login navigation was slower in this run.
+
+| Anonymous request | Median before | Median after |
+| --- | ---: | ---: |
+| Home | 1,017 ms | 554 ms |
+| Article | 1,140 ms | 645 ms |
+| REST post list | 870 ms | 188 ms |
+| Dashicons CSS | 131 ms | 15 ms |
+| Login form | 665 ms | 675 ms |
+
+Run `WP_BENCH_POST=123 node scripts/bench.mjs` with `WP_URL` set and replace
+123 with a public post ID. The script measures time to response headers,
+discarding one warmup and taking the median of five sequential requests.
+It includes network latency and instance changes. A page cache hit took
+about 15 ms inside Go, including the revision query. The first home and
+article requests after deployment took 1.61 and 1.91 seconds end to end.
+Cold starts and database latency still affect uncached requests.
 
 ## Scope
 
