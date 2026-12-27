@@ -3,19 +3,19 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent
 suites = {
-    "laravel/framework": "Config/Repository Container/Container Container/ContainerCall Routing/RouteUri Routing/RouteAction Routing/RouteCollection Support/SupportArr Support/SupportCollection Support/SupportHtmlString",
-    "symfony/routing": "Route RouteCollection RouteCompiler RequestContext Matcher/UrlMatcher Generator/UrlGenerator",
-    "symfony/http-foundation": "ParameterBag HeaderBag RequestStack JsonResponse Cookie Request Response",
+    "laravel/framework": "Config/Repository Container/Container Container/ContainerCall Routing/RouteUri Routing/RouteAction Routing/RouteCollection Support/SupportArr Support/SupportCollection Support/SupportHtmlString Encryption/Encrypter Database/DatabaseSQLiteBuilder Database/DatabaseSQLiteProcessor Database/DatabaseSQLiteQueryGrammar Database/DatabaseSQLiteSchemaGrammar Database/DatabaseQueryBuilder Database/DatabaseConnection",
+    "symfony/routing": "Route RouteCollection RouteCompiler RequestContext Matcher/UrlMatcher Generator/UrlGenerator CompiledRoute Router",
+    "symfony/http-foundation": "ParameterBag HeaderBag RequestStack JsonResponse Cookie Request Response AcceptHeaderItem AcceptHeader FileBag InputBag RedirectResponse ResponseHeaderBag ServerBag StreamedJsonResponse StreamedResponse TargetedCacheControl UriSigner UrlHelper",
     "symfony/http-kernel": "Controller/ArgumentResolver Controller/ControllerResolver Event/ControllerEvent Event/ExceptionEvent Exception/HttpException",
     "symfony/console": "Input/ArgvInput Input/InputArgument Input/InputOption Input/InputDefinition Formatter/OutputFormatter",
     "slim/slim": "App CallableResolver Routing/Route Routing/RouteParser Routing/RouteCollector",
-    "slim/psr7": "Body Cookies Headers Request Response Uri",
-    "symfony/validator": "ConstraintViolation ConstraintViolationList Constraints/ChoiceValidator Constraints/NotBlankValidator Constraints/RangeValidator Constraints/RegexValidator Constraints/EmailValidator",
-    "doctrine/collections": "ArrayCollection Criteria ExpressionBuilder ClosureExpressionVisitor DerivedCollection",
-    "guzzlehttp/psr7": "Message Query Request Response Uri UriNormalizer UriResolver",
+    "slim/psr7": "Body Cookies Environment Header Headers Message NonBufferedBody Request Response UploadedFile Uri",
+    "symfony/validator": "ConstraintViolation ConstraintViolationList Constraints/ChoiceValidator Constraints/NotBlankValidator Constraints/RangeValidator Constraints/RegexValidator Constraints/EmailValidator Constraints/BicValidator Constraints/CardSchemeValidator Constraints/DateValidator Constraints/DateTimeValidator Constraints/IbanValidator Constraints/IpValidator Constraints/IsbnValidator Constraints/LengthValidator Constraints/LuhnValidator Constraints/TimeValidator Constraints/UrlValidator Constraints/UuidValidator Constraints/HostnameValidator",
+    "doctrine/collections": "ArrayCollection Criteria ExpressionBuilder ClosureExpressionVisitor DerivedCollection AbstractLazyArrayCollection AbstractLazyCollection Collection",
+    "guzzlehttp/psr7": "Message Query Request Response Uri UriNormalizer UriResolver AppendStream BufferStream CachingStream DroppingStream FnStream Header InflateStream LazyOpenStream LimitStream MimeType MultipartStream NoSeekStream PumpStream ServerRequest StreamDecoratorTrait UploadedFile UriComparator Utils",
     "php-di/php-di": "UnitTest/Container UnitTest/ContainerBuilder UnitTest/ContainerGet UnitTest/Attributes/Inject UnitTest/Attributes/Injectable",
     "monolog/monolog": "Monolog/Level Monolog/Handler/TestHandler Monolog/Registry Monolog/Utils Monolog/Formatter/JsonFormatter Monolog/Processor/PsrLogMessageProcessor",
-    "twig/twig": "Lexer Parser Compiler Environment Markup",
+    "twig/twig": "Lexer Parser Compiler Environment Markup AbstractTwigCallable BlockChain CallMacro ContainerRuntimeLoader CustomExtension DeprecatedCallableInfo Error ExpressionParser FactoryRuntimeLoader FileExtensionEscapingStrategy NodeTraverser Source TemplateEscapeStrategy TemplateWrapper TokenStream TwigMacro",
 }
 
 

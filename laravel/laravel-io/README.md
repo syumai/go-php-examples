@@ -6,17 +6,17 @@ runs through the Go library, gphp and native PHP CLI. Each process uses a
 new SQLite database in memory. PHP handles session cookie encryption through
 its OpenSSL extension in all three runs.
 
-The [published interpreter](https://github.com/syumai/go-php/commit/1fdce12b15a86750e7fd42e584a0c3c6bdd4c4b7)
+The [published interpreter](https://github.com/syumai/go-php/commit/241fb990c2edc35b42b89bf49b9a7a31b171ecf7)
 includes PDO SQLite and OpenSSL. The example uses no PHP function replacements.
 
 | Runtime | Passed | Assertions | Errors | Skips | PHPUnit time |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| go-php | 222 | 509 | 0 | 0 | 15.748 s |
-| gphp | 222 | 509 | 0 | 0 | 15.707 s |
-| PHP CLI | 222 | 509 | 0 | 0 | 5.313 s |
+| go-php | 222 | 509 | 0 | 0 | 31.364 s |
+| gphp | 222 | 509 | 0 | 0 | 26.631 s |
+| PHP CLI | 222 | 509 | 0 | 0 | 14.246 s |
 
 Times are from one run on macOS arm64 with Go 1.27.5 and cgo disabled.
-They exclude dependency installation and compilation.
+The compatibility matrix ran concurrently. These times exclude dependency installation and compilation and are not isolated benchmarks.
 
 ## Reproduce
 
@@ -45,7 +45,7 @@ files stay unchanged.
 
 The [Go runner](main.go) exposes only the CLI and test environment settings
 to the guest. PHP_PATH keeps Symfony from launching a shell to locate the
-PHP executable. TMPDIR points to a guest path. The runner sets DB_CONNECTION
+PHP executable. The guest supplies its default temporary directory. The runner sets DB_CONNECTION
 to sqlite and DB_DATABASE to :memory:.
 
 ## Coverage

@@ -9,6 +9,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from metrics import Summary, regressions
 from suites import arguments, root, runners, suites
 
 tools = root / "tools"
@@ -31,6 +32,10 @@ report = [
     "",
 ]
 failures = []
+baseline = json.loads((root / "baseline.json").read_text())
+if missing := baseline.keys() - suites.keys():
+    sys.exit(f"Missing baseline suites: {sorted(missing)}")
+
 
 
 def section(title):
@@ -57,6 +62,8 @@ def compare(directory, package, label, args, expected, *, suite=False):
         with tempfile.TemporaryDirectory(dir=directory) as tmp:
             scratch = "/" + Path(tmp).name if guest else tmp
             env.update(TMPDIR=scratch, COMPOSER_HOME=scratch)
+            if guest and package == "symfony/filesystem":
+                env.pop("TMPDIR")  # Exercise the interpreter's default scratch directory.
             try:
                 p = subprocess.run(
                     cmd + args,
@@ -76,12 +83,6 @@ def compare(directory, package, label, args, expected, *, suite=False):
         match = re.search(expected, output)
         if code == 0 and match:
             result = match.group(0) if suite else "OK"
-        elif (
-            guest
-            and package == "composer/composer"
-            and "openssl extension is required" in output
-        ):
-            result = "Blocked by ext-openssl"
         else:
             result = "Failed"
             failures.append((package, engine))
@@ -91,11 +92,12 @@ def compare(directory, package, label, args, expected, *, suite=False):
         (laravel if package == "laravel/framework" else root) if suite else directory
     )
     if suite and all(result != "Failed" for result in results):
-        counts = [
-            re.search(r"(?:Tests: |OK \()([0-9]+)", result)[1] for result in results
-        ]
-        if counts[0] != counts[1]:
-            failures.append((package, "different test counts"))
+        native, guest = map(Summary.parse, results)
+        if package in baseline:
+            for reason in regressions(native, guest, baseline[package]):
+                failures.append((package, reason))
+        elif native != guest:
+            failures.append((package, "review new suite differences"))
     row = (
         f"| {package} {versions[owner][package]} | {label} | "
         + " | ".join(results)

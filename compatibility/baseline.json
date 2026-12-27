@@ -1,0 +1,106 @@
+{
+  "laravel/framework": {
+    "tests": 1762,
+    "assertions": 8016,
+    "skipped": 0,
+    "risky": 0,
+    "assertion_gap": 0,
+    "skip_gap": 0
+  },
+  "symfony/routing": {
+    "tests": 596,
+    "assertions": 1261,
+    "skipped": 0,
+    "risky": 0,
+    "assertion_gap": 0,
+    "skip_gap": 0
+  },
+  "symfony/http-foundation": {
+    "tests": 1502,
+    "assertions": 3037,
+    "skipped": 2,
+    "risky": 0,
+    "assertion_gap": 6,
+    "skip_gap": 1
+  },
+  "symfony/http-kernel": {
+    "tests": 126,
+    "assertions": 212,
+    "skipped": 0,
+    "risky": 0,
+    "assertion_gap": 0,
+    "skip_gap": 0
+  },
+  "symfony/console": {
+    "tests": 259,
+    "assertions": 572,
+    "skipped": 1,
+    "risky": 0,
+    "assertion_gap": 0,
+    "skip_gap": 0
+  },
+  "slim/slim": {
+    "tests": 197,
+    "assertions": 327,
+    "skipped": 0,
+    "risky": 0,
+    "assertion_gap": 0,
+    "skip_gap": 0
+  },
+  "slim/psr7": {
+    "tests": 353,
+    "assertions": 534,
+    "skipped": 0,
+    "risky": 0,
+    "assertion_gap": 0,
+    "skip_gap": 0
+  },
+  "symfony/validator": {
+    "tests": 2901,
+    "assertions": 4870,
+    "skipped": 1,
+    "risky": 0,
+    "assertion_gap": 1,
+    "skip_gap": 1
+  },
+  "doctrine/collections": {
+    "tests": 236,
+    "assertions": 539,
+    "skipped": 0,
+    "risky": 0,
+    "assertion_gap": 0,
+    "skip_gap": 0
+  },
+  "guzzlehttp/psr7": {
+    "tests": 1281,
+    "assertions": 2783,
+    "skipped": 4,
+    "risky": 0,
+    "assertion_gap": 0,
+    "skip_gap": 0
+  },
+  "php-di/php-di": {
+    "tests": 31,
+    "assertions": 59,
+    "skipped": 3,
+    "risky": 0,
+    "assertion_gap": 0,
+    "skip_gap": 0
+  },
+  "monolog/monolog": {
+    "tests": 136,
+    "assertions": 325,
+    "skipped": 0,
+    "risky": 0,
+    "assertion_gap": 0,
+    "skip_gap": 0
+  },
+  "twig/twig": {
+    "tests": 575,
+    "assertions": 1294,
+    "skipped": 0,
+    "risky": 6,
+    "assertion_gap": 0,
+    "skip_gap": 0
+  }
+}

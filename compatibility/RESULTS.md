@@ -6,19 +6,19 @@ Each row runs in a new process. See [the methodology](README.md) for scope and f
 
 | Package | Check | PHP CLI | gphp |
 | --- | --- | --- | --- |
-| laravel/framework v13.49.0 | 9 files on PHPUnit 13.5.6 | Tests: 1063, Assertions: 3367, PHPUnit Deprecations: 1. | Tests: 1063, Assertions: 3367, PHPUnit Deprecations: 1. |
-| symfony/routing v8.2.2 | 6 files on PHPUnit 13.5.6 | Tests: 578, Assertions: 1212, PHPUnit Deprecations: 1. | Tests: 578, Assertions: 1212, PHPUnit Deprecations: 1. |
-| symfony/http-foundation v8.2.2 | 7 files on PHPUnit 13.5.6 | Tests: 1077, Assertions: 2263, PHPUnit Deprecations: 1. | Tests: 1077, Assertions: 2257, PHPUnit Deprecations: 1, Skipped: 1. |
+| laravel/framework v13.49.0 | 16 files on PHPUnit 13.5.6 | Tests: 1762, Assertions: 8016, PHPUnit Deprecations: 1. | Tests: 1762, Assertions: 8016, PHPUnit Deprecations: 1. |
+| symfony/routing v8.2.2 | 8 files on PHPUnit 13.5.6 | Tests: 596, Assertions: 1261, PHPUnit Deprecations: 1. | Tests: 596, Assertions: 1261, PHPUnit Deprecations: 1. |
+| symfony/http-foundation v8.2.2 | 19 files on PHPUnit 13.5.6 | Tests: 1502, Assertions: 3043, PHPUnit Deprecations: 1, Skipped: 1. | Tests: 1502, Assertions: 3037, PHPUnit Deprecations: 1, Skipped: 2. |
 | symfony/http-kernel v8.2.2 | 5 files on PHPUnit 13.5.6 | Tests: 126, Assertions: 212, PHPUnit Deprecations: 1. | Tests: 126, Assertions: 212, PHPUnit Deprecations: 1. |
 | symfony/console v8.2.2 | 5 files on PHPUnit 13.5.6 | Tests: 259, Assertions: 572, PHPUnit Deprecations: 1, Skipped: 1. | Tests: 259, Assertions: 572, PHPUnit Deprecations: 1, Skipped: 1. |
 | slim/slim 4.16.3 | 5 files on PHPUnit 13.5.6 | Tests: 197, Assertions: 327, PHPUnit Deprecations: 1. | Tests: 197, Assertions: 327, PHPUnit Deprecations: 1. |
-| slim/psr7 1.9.0 | 6 files on PHPUnit 13.5.6 | Tests: 294, Assertions: 410, PHPUnit Deprecations: 1. | Tests: 294, Assertions: 410, PHPUnit Deprecations: 1. |
-| symfony/validator v8.2.2 | 7 files on PHPUnit 13.5.6 | Tests: 393, Assertions: 631, PHPUnit Deprecations: 1. | Tests: 393, Assertions: 630, PHPUnit Deprecations: 1, Skipped: 1. |
-| doctrine/collections 3.1.1 | 5 files on PHPUnit 13.5.6 | Tests: 117, Assertions: 290, PHPUnit Deprecations: 1. | Tests: 117, Assertions: 290, PHPUnit Deprecations: 1. |
-| guzzlehttp/psr7 2.13.9 | 7 files on PHPUnit 9.6.39 | OK (881 tests, 1964 assertions) | OK (881 tests, 1964 assertions) |
+| slim/psr7 1.9.0 | 11 files on PHPUnit 13.5.6 | Tests: 353, Assertions: 534, PHPUnit Deprecations: 1, PHPUnit Notices: 2. | Tests: 353, Assertions: 534, PHPUnit Deprecations: 1, PHPUnit Notices: 2. |
+| symfony/validator v8.2.2 | 20 files on PHPUnit 13.5.6 | Tests: 2901, Assertions: 4871, PHPUnit Deprecations: 1. | Tests: 2901, Assertions: 4870, PHPUnit Deprecations: 1, Skipped: 1. |
+| doctrine/collections 3.1.1 | 8 files on PHPUnit 13.5.6 | Tests: 236, Assertions: 539, PHPUnit Deprecations: 1. | Tests: 236, Assertions: 539, PHPUnit Deprecations: 1. |
+| guzzlehttp/psr7 2.13.9 | 25 files on PHPUnit 9.6.39 | Tests: 1281, Assertions: 2783, Skipped: 4. | Tests: 1281, Assertions: 2783, Skipped: 4. |
 | php-di/php-di 7.1.2 | 5 files on PHPUnit 11.5.58 | Tests: 31, Assertions: 59, Skipped: 3. | Tests: 31, Assertions: 59, Skipped: 3. |
 | monolog/monolog 3.14.0 | 6 files on PHPUnit 11.5.58 | Tests: 136, Assertions: 325, PHPUnit Deprecations: 12. | Tests: 136, Assertions: 325, PHPUnit Deprecations: 12. |
-| twig/twig v3.32.1 | 5 files on PHPUnit 13.5.6 | Tests: 186, Assertions: 395, PHPUnit Deprecations: 6, PHPUnit Notices: 3, Risky: 3. | Tests: 186, Assertions: 395, PHPUnit Deprecations: 6, PHPUnit Notices: 3, Risky: 3. |
+| twig/twig v3.32.1 | 21 files on PHPUnit 13.5.6 | Tests: 575, Assertions: 1294, PHPUnit Deprecations: 6, PHPUnit Notices: 3, Risky: 6. | Tests: 575, Assertions: 1294, PHPUnit Deprecations: 6, PHPUnit Notices: 3, Risky: 6. |
 ## Library operations
 
 | Package | Check | PHP CLI | gphp |
@@ -36,7 +36,7 @@ Each row runs in a new process. See [the methodology](README.md) for scope and f
 | twig/twig v3.32.1 | Render an escaped template | OK | OK |
 | php-di/php-di 7.1.2 | Resolve a dependency | OK | OK |
 | doctrine/collections 3.1.1 | Filter a collection | OK | OK |
-| doctrine/dbal 4.6.0 | Build SQL without connecting | OK | OK |
+| doctrine/dbal 4.6.0 | Execute a SQLite query and roll back a transaction | OK | OK |
 | illuminate/collections v13.49.0 | Map and sum a collection | OK | OK |
 | guzzlehttp/guzzle 7.19.2 | Execute a request with a mock handler | OK | OK |
 | guzzlehttp/psr7 2.13.9 | Replace a URI query | OK | OK |
@@ -57,7 +57,7 @@ Each row runs in a new process. See [the methodology](README.md) for scope and f
 | fakerphp/faker v1.24.1 | Generate a formatted value | OK | OK |
 | egulias/email-validator 4.0.5 | Validate an email address | OK | OK |
 | phpmailer/phpmailer v7.5.0 | Compose a MIME message without delivery | OK | OK |
-| firebase/php-jwt v7.3.1 | Sign and verify an ephemeral test token | OK | OK |
+| firebase/php-jwt v7.3.1 | Sign and verify HS256 and RS256 tokens | OK | OK |
 | predis/predis v3.8.2 | Build a Redis command without a connection | OK | OK |
 | webonyx/graphql-php v15.54.6 | Execute a GraphQL query | OK | OK |
 | phpoffice/phpspreadsheet 5.13.0 | Set and read a spreadsheet cell | OK | OK |
@@ -88,7 +88,7 @@ Each row runs in a new process. See [the methodology](README.md) for scope and f
 | squizlabs/php_codesniffer 4.0.4 | PSR-12 | OK | OK |
 | friendsofphp/php-cs-fixer v3.95.33 | Single quote rule, dry run | OK | OK |
 | composer/composer 2.11.4 | Version | OK | OK |
-| composer/composer 2.11.4 | Validate project | OK | Blocked by ext-openssl |
+| composer/composer 2.11.4 | Validate project | OK | OK |
 | nikic/php-parser v5.10.0 | Dump AST | OK | OK |
 | seld/jsonlint 1.12.5 | Validate JSON | OK | OK |
 | symfony/yaml v8.2.2 | Validate YAML | OK | OK |

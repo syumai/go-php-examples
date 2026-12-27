@@ -12,7 +12,7 @@ import (
 func run() error {
 	p, err := php.New(php.Config{
 		Root:  os.Args[1],
-		Env:   []string{"GPHP_CLI=1", "PHP_PATH=/gphp", "TMPDIR=/tmp", "DB_CONNECTION=sqlite", "DB_DATABASE=:memory:"},
+		Env:   []string{"GPHP_CLI=1", "PHP_PATH=/gphp", "DB_CONNECTION=sqlite", "DB_DATABASE=:memory:"},
 		Stdin: os.Stdin, Stdout: os.Stdout, Stderr: os.Stderr,
 	})
 	if err != nil {

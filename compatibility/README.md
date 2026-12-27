@@ -5,27 +5,28 @@ compiled into gphp. The report covers selected upstream tests, individual
 library operations and offline CLI commands. Each process gets a separate
 temporary directory. A successful check applies to the named operation.
 
-On macOS arm64 the selected suites reported 5,338 tests on each runtime,
-with no failures or errors. PHP CLI recorded 12,027 assertions, four skips
-and three risky tests. gphp recorded 12,020 assertions, six skips and the
-same three risky tests. The additional skips require intl and GMP. All 55
-library checks succeeded. Ten of the 11 CLI commands succeeded on gphp.
+On macOS arm64 the selected suites reported 9,955 tests on each runtime,
+with no failures or errors. PHP CLI recorded 23,836 assertions, nine skips
+and six risky tests. gphp recorded 23,829 assertions, 11 skips and the
+same six risky tests. The additional skips require intl and GMP. All 55
+library checks succeeded. All 11 CLI commands succeeded on both runtimes.
 
 ## Reproduce
 
 Use Git, Python 3.10+, Go 1.25+ and Composer 2 with PHP 8.6.1. The native
 reference run uses a full PHP installation including GD, BCMath, GMP, intl,
-OpenSSL, DOM, libxml, mbstring, XML, XMLWriter, ZIP and zlib. Run these
+PDO SQLite, OpenSSL, DOM, libxml, mbstring, XML, XMLWriter, ZIP and zlib. Run these
 commands in this directory with a clean checkout. Use a development machine
 where you trust the locked packages and upstream tests.
 
 ```sh
-go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261227000314-81594ab485c5
+go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261227111812-241fb990c2ed
 export PATH="$(go env GOPATH)/bin:$PATH"
 for project in . tools phpunit9 phpunit11 ../laravel; do
     composer --working-dir="$project" install --prefer-dist --no-interaction --no-scripts
 done
 python3 fetch.py
+python3 -m unittest test_metrics
 python3 run.py
 ```
 
@@ -35,17 +36,26 @@ Set `GPHP` to an executable path to check a local build. Raw output stays
 under the ignored logs directory. The runner regenerates RESULTS.md and
 exits nonzero on an unexpected failure or if the two test counts differ.
 
+### Detecting regressions
+
+[baseline.json](baseline.json) records the minimum guest tests and assertions
+per suite, maximum skips and risky tests, and the observed assertion and skip
+gaps relative to PHP CLI. The runner checks both the absolute counts and the
+runtime differences. Reducing coverage on both runtimes also fails the check.
+Review changes to the upstream test selection and raw logs before adjusting
+the baseline. The runner never updates it automatically.
+
 ## Upstream test selection
 
 [fetch.py](fetch.py) checks out the exact source references in composer.lock
 and copies upstream test trees into upstream/. Many Composer release archives
-omit these files. [suites.py](suites.py) lists the 78 complete test files
+omit these files. [suites.py](suites.py) lists the 154 complete test files
 selected from 13 packages. No individual assertions are rewritten or filtered.
 The selection focuses on framework code that runs in one process without
 external services.
 
 - Laravel covers configuration, container resolution, routing, arrays,
-  collections and HTML strings. Its run uses `gphp run -collation` for the
+  collections, encryption, query building and SQLite grammars. Its run uses `gphp run -collation` for the
   comparison subset of Collator backed by Go x/text. The full intl extension
   remains unavailable. Testbench supplies the framework's version helpers.
 - Symfony covers routing, requests and responses, kernel events, controller
@@ -73,14 +83,15 @@ gphp run check.php symfony/http-kernel
 ## Reading the report
 
 - PHPUnit summaries retain skips, deprecations, notices and risky tests.
-  Twig has three risky tests involving error handlers on both runtimes.
+  Twig has six risky tests on each runtime involving an error handler
+  and tests without assertions.
   Terminal color support, PHP version, APCu, GMP and intl affect skips.
 - Other probes found limitations outside this selection. Monolog's logger
   tests exercise unsupported fibers. Its line formatter checks an upstream
   vendor path that differs here. Symfony HttpKernel tests requiring isolated
   child processes cannot run in gphp.
 - [cases.php](cases.php) checks 55 library operations. For example, Doctrine
-  builds SQL without connecting to a server, Flysystem uses memory storage
+  executes a SQLite query and rolls back a transaction, Flysystem uses memory storage
   and extension-based MIME detection, and Finder searches a nested fixture
   directory. Finder at the virtual root can yield different results.
 - The CLI checks use small local fixtures. PHPStan runs in debug mode with
@@ -89,6 +100,11 @@ gphp run check.php symfony/http-kernel
   dry-run mode. PHP CS Fixer warns that its supported syntax ends at PHP 8.5.
   PHP_CodeSniffer uses a fixed report width and may warn when probing for a
   terminal because gphp cannot start subprocesses.
-- Composer can print its version. Project validation currently requires
-  OpenSSL. The runner recognizes that specific failure and reports it as
-  blocked. Use native Composer for dependency installation.
+- Composer validates the locked project offline. The JWT check exercises
+  HS256 and RS256. Symfony Filesystem creates, reads and removes a file
+  using the guest's default temporary directory without setting TMPDIR.
+- Additional exploratory runs outside the selection found unsupported
+  Argon2 hashing in Laravel, subprocess-based stream tests in Slim and
+  Guzzle, and differences in Symfony IpUtils IPv6 formatting. The
+  [Laravel.io application tests](../laravel/laravel-io) have their own
+  database setup and counts.

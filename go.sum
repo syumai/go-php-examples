@@ -1,4 +1,4 @@
-github.com/syumai/go-php v0.0.0-20261227111043-1fdce12b15a8 h1:pdMM6kKuEqpYh48KPYILG/7lVpIrjoeSBNnENKbSFOo=
-github.com/syumai/go-php v0.0.0-20261227111043-1fdce12b15a8/go.mod h1:D1FietAbEEdx6G3A08lT07gUH33pPK19eLcJE3SMAL8=
+github.com/syumai/go-php v0.0.0-20261227111812-241fb990c2ed h1:MspjHiGNRyC2eM7Gx9ifvJjXI8HHIP9A+kKF9WeBMgg=
+github.com/syumai/go-php v0.0.0-20261227111812-241fb990c2ed/go.mod h1:D1FietAbEEdx6G3A08lT07gUH33pPK19eLcJE3SMAL8=
 golang.org/x/text v0.34.0 h1:oL/Qq0Kdaqxa1KbNeMKwQq0reLCCaFtqu2eNuSeNHbk=
 golang.org/x/text v0.34.0/go.mod h1:homfLqTYRFyVYemLBFl5GgL/DWEiH5wcsQ5gSh1yziA=

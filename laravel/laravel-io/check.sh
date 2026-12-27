@@ -32,7 +32,7 @@ run_suite() {
     grep -Fxq 'OK (222 tests, 509 assertions)' "$work/output"
     git diff --exit-code -- tests app composer.lock
 }
-run_suite gphp env -i PHP_PATH=/gphp TMPDIR=/tmp DB_CONNECTION=sqlite DB_DATABASE=:memory: \
+run_suite gphp env -i PHP_PATH=/gphp DB_CONNECTION=sqlite DB_DATABASE=:memory: \
     "$work/gphp" run -root . vendor/bin/pest "$@"
 run_suite go-php "$work/check" "$PWD" "$@"
 run_suite 'PHP CLI' env -i PATH="$PATH" TMPDIR="$work" DB_CONNECTION=sqlite DB_DATABASE=:memory: \

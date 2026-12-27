@@ -70,10 +70,16 @@ return [
     }],
     'doctrine/collections' => ['Filter a collection', fn () =>
         (new Doctrine\Common\Collections\ArrayCollection([1,2,3]))->filter(fn ($n) => $n % 2 === 0)->first() === 2],
-    'doctrine/dbal' => ['Build SQL without connecting', function () {
+    'doctrine/dbal' => ['Execute a SQLite query and roll back a transaction', function () {
         $db = Doctrine\DBAL\DriverManager::getConnection(['driver'=>'pdo_sqlite','memory'=>true]);
-        return $db->createQueryBuilder()->select('id')->from('posts')->where('id = ?')->getSQL()
-            === 'SELECT id FROM posts WHERE id = ?';
+        $db->executeStatement('CREATE TABLE posts (id INTEGER PRIMARY KEY, title TEXT)');
+        $db->insert('posts', ['title' => 'First']);
+        $db->beginTransaction();
+        $db->insert('posts', ['title' => 'Second']);
+        $db->rollBack();
+        $query = $db->createQueryBuilder()->select('title')->from('posts')
+            ->where('id >= ?')->setParameter(0, 1);
+        return $query->executeQuery()->fetchFirstColumn() === ['First'];
     }],
     'illuminate/collections' => ['Map and sum a collection', fn () =>
         collect([1,2,3])->map(fn ($n) => $n * 7)->sum() === 42],
@@ -134,10 +140,15 @@ return [
         $mail->Body = 'Test body';
         return $mail->preSend() && str_contains($mail->getSentMIMEMessage(), 'Test body');
     }],
-    'firebase/php-jwt' => ['Sign and verify an ephemeral test token', function () {
+    'firebase/php-jwt' => ['Sign and verify HS256 and RS256 tokens', function () {
         $key = random_bytes(32);
         $jwt = Firebase\JWT\JWT::encode(['sub'=>'demo'], $key, 'HS256');
-        return Firebase\JWT\JWT::decode($jwt, new Firebase\JWT\Key($key, 'HS256'))->sub === 'demo';
+        $claims = Firebase\JWT\JWT::decode($jwt, new Firebase\JWT\Key($key, 'HS256'));
+        $private = openssl_pkey_new(['private_key_bits' => 2048]);
+        $public = openssl_pkey_get_details($private)['key'];
+        $signed = Firebase\JWT\JWT::encode(['sub'=>'demo'], $private, 'RS256');
+        return $claims->sub === 'demo'
+            && Firebase\JWT\JWT::decode($signed, new Firebase\JWT\Key($public, 'RS256'))->sub === 'demo';
     }],
     'predis/predis' => ['Build a Redis command without a connection', fn () =>
         (new Predis\Client())->createCommand('get', ['key'])->getId() === 'GET'],
@@ -194,7 +205,7 @@ return [
         (new Symfony\Component\Finder\Finder())->files()->depth(0)->in(__DIR__.'/tools/fixtures')->name('example.php')->count() === 1],
     'symfony/filesystem' => ['Create, read and delete a temporary file', function () {
         $fs = new Symfony\Component\Filesystem\Filesystem();
-        $path = $fs->tempnam(__DIR__, 'check');
+        $path = $fs->tempnam(sys_get_temp_dir(), 'check');
         try {
             $fs->dumpFile($path, 'ok');
             return $fs->readFile($path) === 'ok';
