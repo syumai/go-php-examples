@@ -1,183 +1,172 @@
+// Package site mounts an embedded WordPress tree on net/http.
 package site
 
 import (
+	"archive/zip"
+	"bytes"
 	"context"
-	"crypto/hmac"
-	"crypto/sha256"
-	"database/sql"
 	_ "embed"
-	"encoding/base64"
-	"encoding/json"
-	"fmt"
+	"errors"
+	"io/fs"
+	"log"
 	"net/http"
+	"net/url"
 	"os"
-	"strconv"
+	"path"
 	"strings"
+	"sync"
 	"time"
 
 	php "github.com/syumai/go-php"
+	"github.com/syumai/go-php/phphttp"
 )
 
-//go:embed bootstrap.php
-var script string
+//go:embed wp.zip
+var archive []byte
 
-//go:embed db.php
-var dropin string
+type site struct {
+	files   fs.FS
+	assets  http.Handler
+	db      *database
+	home    *url.URL
+	secret  string
+	image   func() (*php.Image, error)
+	install bool
+	slots   chan struct{}
+}
 
-//go:embed admin.php
-var adminPage string
+func open(dsn, home, secret string, install bool) (*site, error) {
+	u, err := url.Parse(home)
+	if err != nil || u.Host == "" || u.Path != "" || u.RawQuery != "" || u.Fragment != "" || u.ForceQuery || u.User != nil || len(secret) < 32 {
+		return nil, errors.New("set WP_URL to an origin and WP_SECRET to a long random secret")
+	}
+	local := u.Hostname() == "localhost" || u.Hostname() == "127.0.0.1"
+	if (u.Scheme != "https" && !(local && u.Scheme == "http")) || (install && !local) {
+		return nil, errors.New("installation requires loopback and public URLs require HTTPS")
+	}
+	z, err := zip.NewReader(bytes.NewReader(archive), int64(len(archive)))
+	if err != nil {
+		return nil, err
+	}
+	files, err := fs.Sub(z, "wordpress")
+	if err != nil {
+		return nil, err
+	}
+	db, err := connect(dsn)
+	if err != nil {
+		return nil, err
+	}
+	return &site{
+		files: files, assets: http.FileServerFS(files), home: u, secret: secret,
+		db: db, install: install, slots: make(chan struct{}, 2),
+		image: sync.OnceValues(func() (*php.Image, error) {
+			return php.PrepareFS(context.Background(), z)
+		}),
+	}, nil
+}
 
-var document = strings.NewReplacer("/*DB*/", dropin, "/*ADMIN*/", adminPage).Replace(script)
-var slots = make(chan struct{}, 2)
+var load = sync.OnceValues(func() (*site, error) {
+	return open(os.Getenv("WP_MYSQL_DSN"), os.Getenv("WP_URL"), os.Getenv("WP_SECRET"), os.Getenv("WP_ALLOW_INSTALL") == "1")
+})
 
 func Handle(w http.ResponseWriter, r *http.Request) {
-	db, err := database()
+	s, err := load()
 	if err != nil {
-		http.Error(w, "Database unavailable", 503)
+		log.Print(err)
+		http.Error(w, "WordPress configuration required", 503)
 		return
 	}
-	render(w, r, db)
+	q := r.URL.Query()
+	if raw := q.Get("__wp_path"); raw != "" || r.URL.Path == "/api/index" {
+		r = r.Clone(r.Context())
+		q.Del("__wp_path")
+		r.URL.Path = "/" + strings.TrimPrefix(raw, "/")
+		if r.URL.Path == "/wp-admin" {
+			r.URL.Path += "/"
+		}
+		r.URL.RawPath = ""
+		r.URL.RawQuery = q.Encode()
+	}
+	s.ServeHTTP(w, r)
 }
 
-type request struct {
-	Admin bool   `json:"admin"`
-	Token string `json:"token"`
-	Title string `json:"title"`
-	Body  string `json:"body"`
-}
-
-func token(key string, hour int64) string {
-	mac := hmac.New(sha256.New, []byte(key))
-	fmt.Fprintf(mac, "publish:%d", hour)
-	return base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
-}
-
-func authorize(w http.ResponseWriter, r *http.Request, in *request) bool {
-	w.Header().Set("Cache-Control", "private, no-store")
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
-	password := os.Getenv("WP_ADMIN_PASSWORD")
-	if len(password) < 16 {
+func (s *site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	name := strings.TrimPrefix(r.URL.Path, "/")
+	if name == "wp-admin" {
+		http.Redirect(w, r, "/wp-admin/", 302)
+		return
+	}
+	if name == "wp-admin/" || name == "" {
+		name += "index.php"
+	}
+	if !fs.ValidPath(strings.TrimSuffix(name, "/")) || strings.Contains(name, "\\") {
 		http.NotFound(w, r)
-		return false
-	}
-	user, pass, ok := r.BasicAuth()
-	if !ok || user != "admin" || !hmac.Equal([]byte(pass), []byte(password)) {
-		w.Header().Set("WWW-Authenticate", `Basic realm="WordPress"`)
-		http.Error(w, "Authentication required", 401)
-		return false
-	}
-	hour := time.Now().Unix() / 3600
-	in.Token = token(password, hour)
-	if r.Method == "POST" {
-		r.Body = http.MaxBytesReader(w, r.Body, 512<<10)
-		if r.ParseForm() != nil {
-			http.Error(w, "Invalid form", 400)
-			return false
-		}
-		csrf := r.PostForm.Get("csrf")
-		if !hmac.Equal([]byte(csrf), []byte(in.Token)) && !hmac.Equal([]byte(csrf), []byte(token(password, hour-1))) {
-			http.Error(w, "Refresh the editor", 403)
-			return false
-		}
-		in.Title = strings.TrimSpace(r.PostForm.Get("post_title"))
-		in.Body = strings.TrimSpace(r.PostForm.Get("content"))
-		if in.Title == "" || len(in.Title) > 500 || in.Body == "" || len(in.Body) > 100000 || strings.ContainsRune(in.Title+in.Body, 0) {
-			http.Error(w, "Invalid title or body", 400)
-			return false
-		}
-	}
-	return true
-}
-
-func render(w http.ResponseWriter, r *http.Request, db *sql.DB) {
-	in := request{Admin: r.URL.Path == "/wp-admin" || r.URL.Query().Get("admin") == "1"}
-	if r.Method != "GET" && r.Method != "HEAD" && !(r.Method == "POST" && in.Admin) {
-		http.Error(w, "Method not allowed", 405)
 		return
 	}
-	if in.Admin && !authorize(w, r, &in) {
+	switch strings.ToLower(path.Ext(name)) {
+	case ".css", ".js", ".jpg", ".jpeg", ".gif", ".png", ".svg", ".webp", ".ico", ".woff", ".woff2", ".ttf", ".eot", ".avif":
+		if strings.HasPrefix(name, "wp-includes/") || strings.HasPrefix(name, "wp-content/") || strings.HasPrefix(name, "wp-admin/") {
+			if info, err := fs.Stat(s.files, name); err == nil && info.Mode().IsRegular() {
+				s.assets.ServeHTTP(w, r)
+				return
+			}
+		}
+		http.NotFound(w, r)
 		return
-	}
-	var id int64
-	if p, ok := r.URL.Query()["p"]; ok {
-		parsed, err := strconv.ParseInt(p[0], 10, 64)
-		if len(p) != 1 || err != nil || parsed <= 0 || strconv.FormatInt(parsed, 10) != p[0] {
+	case ".php":
+		if !allowed(name, s.install) {
 			http.NotFound(w, r)
 			return
 		}
-		id = parsed
+		if _, err := fs.Stat(s.files, name); err != nil {
+			http.NotFound(w, r)
+			return
+		}
+	default:
+		if path.Ext(name) != "" {
+			http.NotFound(w, r)
+			return
+		}
+		name = "index.php"
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+	w.Header().Set("Cache-Control", "private, no-store")
+	ctx, cancel := context.WithTimeout(r.Context(), 45*time.Second)
 	defer cancel()
 	select {
-	case slots <- struct{}{}:
-		defer func() { <-slots }()
+	case s.slots <- struct{}{}:
+		defer func() { <-s.slots }()
 	case <-ctx.Done():
 		http.Error(w, "Busy", 503)
 		return
 	}
-	b := &bridge{db: db}
-	if r.Method == "POST" {
-		tx, err := db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelSerializable})
-		if err != nil {
-			http.Error(w, "Database unavailable", 503)
-			return
-		}
-		defer tx.Rollback()
-		b.tx = tx
-	}
-	data, _ := json.Marshal(in)
-	prefix := fmt.Sprintf("$selected=%d; $request=json_decode(base64_decode('%s')); ?>", id, base64.StdEncoding.EncodeToString(data))
-	image, err := core()
+	image, err := s.image()
 	if err != nil {
-		http.Error(w, "Core unavailable", 503)
+		log.Print(err)
+		http.Error(w, "WordPress files unavailable", 500)
 		return
 	}
-	var shutdown strings.Builder
-	rt, err := php.New(php.Config{Image: image, Stdout: &shutdown})
+	conn, err := s.db.pool.Conn(ctx)
 	if err != nil {
-		http.Error(w, "Unavailable", 503)
-		return
-	}
-	if err = b.bind(rt); err != nil {
-		rt.Close()
-		http.Error(w, "Binding failed", 500)
-		return
-	}
-	result, err := rt.Eval(ctx, prefix+document)
-	if code, ok := php.ExitCode(err); ok && code == 0 {
-		err = nil
-	}
-	closeErr := rt.Close()
-	result.Stdout += shutdown.String()
-	if b.failed {
+		log.Print(err)
 		http.Error(w, "Database unavailable", 503)
 		return
 	}
-	if err != nil || closeErr != nil || result.Error != nil {
-		http.Error(w, "Rendering failed", 500)
-		return
+	defer conn.Close()
+	req := r.Clone(ctx)
+	req.Host = s.home.Host
+	cfg := php.Config{Image: image, Env: []string{"WP_URL=" + s.home.String(), "WP_DATABASE=" + s.db.name, "WP_SECRET=" + s.secret}}
+	opts := phphttp.Options{DocumentRoot: "wordpress", Setup: func(p *php.PHP) error { return bind(p, conn) }}
+	opts.Handler(cfg, "wordpress/"+name).ServeHTTP(w, req)
+}
+
+func allowed(name string, install bool) bool {
+	switch name {
+	case "index.php", "wp-login.php", "wp-comments-post.php", "wp-signup.php", "wp-activate.php":
+		return true
+	case "wp-admin/install.php":
+		return install
+	case "wp-admin/setup-config.php", "wp-admin/upgrade.php":
+		return false
 	}
-	if b.tx != nil {
-		if b.inserted <= 0 || strings.TrimSpace(result.Stdout) != fmt.Sprintf("PUBLISHED:%d", b.inserted) {
-			http.Error(w, "Publishing failed", 500)
-			return
-		}
-		if err = b.tx.Commit(); err != nil {
-			http.Error(w, "Save failed", 503)
-			return
-		}
-		http.Redirect(w, r, fmt.Sprintf("/?p=%d", b.inserted), 303)
-		return
-	}
-	if result.Stdout == "NOT_FOUND" {
-		http.NotFound(w, r)
-		return
-	}
-	if !strings.Contains(result.Stdout, "</html>") {
-		http.Error(w, "Rendering failed", 500)
-		return
-	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	fmt.Fprint(w, result.Stdout)
+	return path.Dir(name) == "wp-admin" && path.Ext(name) == ".php"
 }

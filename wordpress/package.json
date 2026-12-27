@@ -1,12 +1,13 @@
 {
   "name": "next-go-php-wordpress",
   "version": "1.0.0",
-  "description": "WordPress on a Next.js Go Route Handler with go-php and SQL storage",
+  "description": "Run WordPress with go-php, Next.js Go Route Handlers and MySQL or MariaDB",
   "scripts": {
     "test": "CGO_ENABLED=0 go test ./...",
     "build": "go mod download && next build",
     "dev": "next dev",
-    "start": "next start"
+    "start": "next start",
+    "test:publish": "node scripts/publish.mjs"
   },
   "repository": {
     "type": "git",
@@ -23,5 +24,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
 }

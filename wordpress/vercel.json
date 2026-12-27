@@ -1,1 +1,6 @@
-{"rewrites":[{"source":"/wp-admin","destination":"/api/index?admin=1"},{"source":"/","destination":"/api/index"}]}
+{
+  "rewrites": [
+    { "source": "/", "destination": "/api/index" },
+    { "source": "/:wp_path(.+)", "destination": "/api/index?__wp_path=:wp_path" }
+  ]
+}

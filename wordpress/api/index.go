@@ -1,21 +1,10 @@
-// Package handler forwards Vercel requests to the same Go routes as Next.js.
+// Package handler serves the same WordPress tree on Vercel.
 package handler
 
 import (
 	"net/http"
 
-	route "github.com/syumai/go-php-examples/wordpress/app"
-	admin "github.com/syumai/go-php-examples/wordpress/app/wp-admin"
+	"github.com/syumai/go-php-examples/wordpress/site"
 )
 
-func Handler(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path == "/wp-admin" || r.URL.Query().Get("admin") == "1" {
-		if r.Method == "POST" {
-			admin.POST(w, r)
-			return
-		}
-		admin.GET(w, r)
-		return
-	}
-	route.GET(w, r)
-}
+func Handler(w http.ResponseWriter, r *http.Request) { site.Handle(w, r) }

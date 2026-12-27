@@ -1,11 +1,12 @@
-// Bundle unmodified WordPress sources for request-scoped includes.
+// Bundle an unmodified release and two application configuration files.
 package main
 
 import (
 	"archive/zip"
+	"io"
 	"io/fs"
 	"os"
-	"path/filepath"
+	"path"
 	"strings"
 )
 
@@ -14,41 +15,50 @@ func check(err error) {
 		panic(err)
 	}
 }
+
 func main() {
-	src := os.DirFS(os.Args[1])
-	f, err := os.Create("site/wp.zip")
+	if len(os.Args) != 2 {
+		panic("usage: go run ./cmd/bundle /path/to/wordpress")
+	}
+	for _, name := range []string{"index.php", "wp-admin/index.php", "wp-includes/version.php", "wp-settings.php"} {
+		_, err := fs.Stat(os.DirFS(os.Args[1]), name)
+		check(err)
+	}
+	seen := make(map[string]bool)
+	f, err := os.CreateTemp("site", "wp*.tmp")
 	check(err)
+	defer os.Remove(f.Name())
 	z := zip.NewWriter(f)
-	check(fs.WalkDir(src, ".", func(name string, d fs.DirEntry, err error) error {
-		if err != nil {
+	for _, dir := range []string{os.Args[1], "site/wordpress"} {
+		tree := os.DirFS(dir)
+		check(fs.WalkDir(tree, ".", func(name string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if strings.HasPrefix(path.Base(name), ".") && name != "." && path.Base(name) != ".htaccess" {
+				return &fs.PathError{Op: "bundle", Path: name, Err: fs.ErrInvalid}
+			}
+			if d.IsDir() {
+				return nil
+			}
+			if !d.Type().IsRegular() || seen[name] {
+				return &fs.PathError{Op: "bundle", Path: name, Err: fs.ErrInvalid}
+			}
+			seen[name] = true
+			src, err := tree.Open(name)
+			if err != nil {
+				return err
+			}
+			defer src.Close()
+			w, err := z.Create("wordpress/" + name)
+			if err != nil {
+				return err
+			}
+			_, err = io.Copy(w, src)
 			return err
-		}
-		if d.IsDir() {
-			return nil
-		}
-		style := false
-		switch name {
-		case "wp-includes/css/buttons.min.css", "wp-admin/css/common.min.css", "wp-admin/css/forms.min.css", "wp-admin/css/admin-menu.min.css", "wp-admin/css/edit.min.css":
-			style = true
-		}
-		if !style && name != "wp-settings.php" && !(strings.HasSuffix(name, ".php") && (strings.HasPrefix(name, "wp-includes/") || strings.HasPrefix(name, "wp-admin/"))) {
-			return nil
-		}
-		w, err := z.Create(filepath.ToSlash(name))
-		if err != nil {
-			return err
-		}
-		b, err := fs.ReadFile(src, name)
-		if err != nil {
-			return err
-		}
-		_, err = w.Write(b)
-		return err
-	}))
-	db, err := z.Create("wp-content/db.php")
-	check(err)
-	_, err = db.Write([]byte("<?php journal_load_database();"))
-	check(err)
+		}))
+	}
 	check(z.Close())
 	check(f.Close())
+	check(os.Rename(f.Name(), "site/wp.zip"))
 }
