@@ -15,8 +15,8 @@ go install github.com/syumai/go-php/cmd/gphp@latest
 ```
 
 To reproduce the tested version, replace `@latest` with
-`@v0.0.0-20261228163035-666b9b09b932`. This revision uses
-[phpwasm2go v0.1.1](https://github.com/syumai/phpwasm2go/tree/v0.1.1).
+`@v0.0.0-20261228173400-ca008e0cd5c2`. This revision uses
+[phpwasm2go v0.2.0](https://github.com/syumai/phpwasm2go/tree/v0.2.0).
 
 When `vendor/` is missing, gphp installs packages from the lock file on first use.
 From `commonmark/` run

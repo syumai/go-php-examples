@@ -1,4 +1,4 @@
-github.com/syumai/go-php v0.0.0-20261228163035-666b9b09b932 h1:3gFagM3gumUULa1HLw3TZyyQ/kySnEM1MV4tgzDPpKM=
-github.com/syumai/go-php v0.0.0-20261228163035-666b9b09b932/go.mod h1:cMuH07lAkCUqBmwrP1Q8TnVcOkMWpiA5O/w7XjXsqzE=
-github.com/syumai/phpwasm2go v0.1.1 h1:N9gHqNddMwgYrhAoN/nl+M7L16RbJ8NSIGzB9YYppdc=
-github.com/syumai/phpwasm2go v0.1.1/go.mod h1:AcspfZpVBDubT/lfDafxDxV1l7FdCi51EtJYgdHEA2k=
+github.com/syumai/go-php v0.0.0-20261228173400-ca008e0cd5c2 h1:sVII/CKqJV2+r21PdirL0ZDmVRUsXwS2SVCOY/YgD6A=
+github.com/syumai/go-php v0.0.0-20261228173400-ca008e0cd5c2/go.mod h1:xHarTa4OHG9sCvzjke2e52gldoJIWCBGmX98dpkzsZA=
+github.com/syumai/phpwasm2go v0.2.0 h1:UA565Ix6HdkAvcKd/yLyzmNuwh70qfCtllROaWHrKi0=
+github.com/syumai/phpwasm2go v0.2.0/go.mod h1:AcspfZpVBDubT/lfDafxDxV1l7FdCi51EtJYgdHEA2k=
