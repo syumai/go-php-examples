@@ -19,6 +19,8 @@ for file in */local laravel/laravel-io/local; do
             gphp)
                 test "$(./local run public/index.php Ada)" = "Hello, Ada!"
                 ./local test
+                ./local test -c -o bin/greeting.test
+                ./bin/greeting.test
                 ./local build -o bin/hello public/index.php
                 test "$(./bin/hello Ada)" = "Hello, Ada!" ;;
             embed)
@@ -26,7 +28,10 @@ for file in */local laravel/laravel-io/local; do
                 ./local build -o bin/receipt .
                 ./bin/receipt tea coffee | grep -q '770 JPY' ;;
             laravel/laravel-io) ./local ;;
-            *) ./local test ;;
+            wordpress) ./local test ;;
+            *)
+                ./local gphp run -l public/index.php
+                ./local test ;;
         esac
     )
     rm -rf "$work/example" "$work/copy"

@@ -3,5 +3,4 @@ set -eu
 cd "$(dirname "$0")"
 export GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=0 GOFLAGS=-mod=readonly
 mkdir -p bin
-go build -o bin/gphp github.com/syumai/go-php/cmd/gphp
-exec ./bin/gphp "$@"
+exec go tool gphp "$@"

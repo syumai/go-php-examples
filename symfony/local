@@ -8,6 +8,7 @@ if [ ! -f vendor/autoload.php ]; then
     go run github.com/syumai/go-php/cmd/gphp mod download --locked --no-dev --ignore-platform-req=ext-iconv
 fi
 case "${1-}" in
+    gphp) shift; exec go run github.com/syumai/go-php/cmd/gphp "$@" ;;
     test) exec go test -count=1 ./... ;;
     build) shift; exec go build "$@" ;;
 esac

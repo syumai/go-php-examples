@@ -5,11 +5,12 @@ HTTP server mounts this directory, then sends every request to the PHP front
 controller with [phphttp.Handler](https://pkg.go.dev/github.com/syumai/go-php/phphttp).
 The controller, routes, views and Composer packages stay in the Laravel tree.
 
-## Run the Go server
+## Run with gphp
 
-With gphp installed, run these commands from this directory.
+From this directory, use Go 1.25+ to install the CLI once. No system PHP or Composer is required.
 
 ```sh
+go install github.com/syumai/go-php/cmd/gphp@latest
 gphp mod download --locked --no-dev --ignore-platform-req=ext-fileinfo --ignore-platform-req=ext-iconv
 gphp http run -addr 127.0.0.1:8080 public/index.php
 ```
@@ -17,14 +18,9 @@ gphp http run -addr 127.0.0.1:8080 public/index.php
 This example skips install checks for `ext-fileinfo`, `ext-iconv`. The sample
 uses only features supported by the embedded interpreter.
 
-To run the Go integration tests and server, use Go 1.25+ and a POSIX shell.
-The launcher builds the pinned gphp with Go Modules and runs the same
-locked install on first use. No system PHP or Composer is required.
-
-```sh
-./local test
-./local
-```
+To use the version pinned in go.mod without a global install, run
+`./local gphp http run -addr 127.0.0.1:8080 public/index.php` in a POSIX shell.
+The launcher installs the locked dependencies on first use.
 
 Open http://127.0.0.1:8080/ or try these requests.
 
@@ -45,9 +41,10 @@ on localhost. Laravel needs write access to bootstrap/cache and storage.
 ## Build a standalone server
 
 ```sh
-./local gphp run artisan route:list --json
-./local gphp http build -o bin/walks public/index.php
-./local gphp licenses -binary bin/walks > bin/THIRD-PARTY-NOTICES.txt
+mkdir -p bin
+gphp run artisan route:list --json
+gphp http build -o bin/walks public/index.php
+gphp licenses -binary bin/walks > bin/THIRD-PARTY-NOTICES.txt
 ./bin/walks -addr 127.0.0.1:8080
 ```
 
@@ -62,7 +59,7 @@ Generate the notice report from the exact executable you ship. Review
 for the interpreter's own code does not cover your application or Composer
 packages. Provide the sources and relinking material described in the
 [go-php distribution guide](https://github.com/syumai/go-php/blob/main/DISTRIBUTION.md).
-Use `./local gphp licenses -strict -binary bin/walks` to fail on unresolved
+Use `gphp licenses -strict -binary bin/walks` to fail on unresolved
 metadata. Keep generated reports outside the packaged directory.
 
 With this lockfile, the production build reports 75 Composer packages.
@@ -74,6 +71,15 @@ license does not resolve that warning.
 ## Separate integration suite
 
 [Laravel.io](laravel-io) runs tests from the community portal, including SQLite-backed article creation, API requests and encrypted session cookies.
+
+## Run the Go integration
+
+Use a POSIX shell to test and start the custom Go handler.
+
+```sh
+./local test
+./local
+```
 
 The launcher uses `-mod=readonly` so Go leaves Composer's vendor directory
 alone. It preserves existing installations. To reset the PHP packages,

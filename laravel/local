@@ -8,16 +8,13 @@ if [ ! -f vendor/autoload.php ]; then
     go run github.com/syumai/go-php/cmd/gphp mod download --locked --no-dev --ignore-platform-req=ext-fileinfo --ignore-platform-req=ext-iconv
 fi
 case "${1-}" in
+    gphp) shift; exec go run github.com/syumai/go-php/cmd/gphp "$@" ;;
     test) exec go test -count=1 ./... ;;
     build) shift; exec go build "$@" ;;
-    gphp|check)
+    check)
         mkdir -p bin
         go build -o bin/gphp github.com/syumai/go-php/cmd/gphp
-        if [ "$1" = check ]; then
-            export PATH="$PWD/bin:$PATH"
-            exec ./check-binary.sh
-        fi
-        shift
-        exec ./bin/gphp "$@" ;;
+        export PATH="$PWD/bin:$PATH"
+        exec ./check-binary.sh ;;
 esac
 exec go run . "$@"

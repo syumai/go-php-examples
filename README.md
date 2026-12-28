@@ -15,14 +15,36 @@ Install gphp once with Go 1.25+ if needed.
 go install github.com/syumai/go-php/cmd/gphp@latest
 ```
 
+To reproduce the tested version, replace `@latest` with
+`@v0.0.0-20261228163035-666b9b09b932`. This revision uses
+[phpwasm2go v0.1.1](https://github.com/syumai/phpwasm2go/tree/v0.1.1).
+
 When `vendor/` is missing, gphp installs packages from the lock file on first use.
 From `commonmark/` run
 
 ```sh
-gphp http run public/index.php
+gphp http run -addr 127.0.0.1:8080 public/index.php
 ```
 
-Alternatively, use Go 1.25+ (1.26+ for WordPress) and a POSIX shell to
+Open http://127.0.0.1:8080/ and submit some Markdown. Stop the server
+and package the application, including its dependencies, with
+
+```sh
+gphp http build -o ../commonmark-server public/index.php
+../commonmark-server -addr 127.0.0.1:8080
+```
+
+All 11 examples with a public/index.php support both commands. Dompdf,
+Laravel, PhpSpreadsheet and Symfony require the explicit install flags in
+their READMEs before the first run. For the pinned CLI without a global
+installation, use `./local gphp http run public/index.php` in the framework
+and library examples or `./local http run public/index.php` in gphp/.
+WordPress uses its own Go routing and database integration. Embed uses a Go
+callback, and Laravel.io runs upstream tests in a temporary checkout.
+
+## Go integration
+
+Use Go 1.25+ (1.26+ for WordPress) and a POSIX shell to
 test and run the Go integration. In `symfony/` run
 
 ```sh
@@ -40,9 +62,16 @@ Laravel.io also needs Git. WordPress downloads verified upstream archives
 with curl, shasum and tar and uses SQLite locally. Native PHP comparisons,
 Next.js builds and Vercel deployment have separate prerequisites.
 
-Run `./scripts/check-standalone.sh` to check examples in isolated
-directories from the Git index. The compatibility directory is a separate
-development suite for comparing upstream projects with native PHP.
+## Verification
+
+Both scripts use isolated directories copied from the Git index.
+
+- `./scripts/check-standalone.sh` runs all 14 examples with their pinned Go modules.
+- `./scripts/check-gphp.sh` exercises the installed gphp with curl, first
+  against the development server and then against an executable after
+  removing the example copy. Set PORT to override port 18374.
+
+The compatibility directory compares upstream projects with native PHP.
 
 ## Frameworks and libraries
 
