@@ -7,7 +7,7 @@ No local PHP installation is required.
 
 ## Run locally without a database service
 
-Use Go 1.26+, Make, a POSIX shell, curl, tar and shasum. The setup step downloads
+Use Go 1.27.5+, Make, a POSIX shell, curl, tar and shasum. The setup step downloads
 the pinned WordPress and SQLite plugin releases and verifies their SHA-256
 digests on first use. Go Modules fetches go-php. No local MySQL server,
 npm installation, PHP CLI or database credentials are required.
@@ -31,7 +31,7 @@ has SHA-256 `ccc69cada05983e6c2dac8c0962b548c437b4c96c00ea41b0e130fc128671391`.
 
 ## Optional Next.js and MySQL configuration
 
-Use Go 1.26 or newer, Node.js 22 or newer, and a dedicated empty MySQL or
+Use Go 1.27.5 or newer, Node.js 22 or newer, and a dedicated empty MySQL or
 MariaDB database. Give the database user permission to create and modify
 tables in that database. Set the following in your shell, replacing the
 example credentials. Keep the secret stable across restarts.

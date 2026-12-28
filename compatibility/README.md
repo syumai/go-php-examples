@@ -13,7 +13,7 @@ library checks succeeded. All 11 CLI commands succeeded on both runtimes.
 
 ## Reproduce
 
-Use Git, Python 3.10+, Go 1.25+ and PHP 8.6.1. The native
+Use Git, Python 3.10+, Go 1.27.5+ and PHP 8.6.1. The native
 reference run uses a full PHP installation including GD with FreeType, Argon2, BCMath, GMP, intl,
 PDO SQLite, OpenSSL, DOM, libxml, mbstring, XML, XMLWriter, ZIP and zlib. Run these
 commands in this directory with a clean checkout. Use a development machine

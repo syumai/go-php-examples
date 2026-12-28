@@ -1,8 +1,6 @@
 module github.com/syumai/go-php-examples/wordpress
 
-go 1.26.0
-
-toolchain go1.27.5
+go 1.27.5
 
 require (
 	github.com/go-sql-driver/mysql v1.11.0

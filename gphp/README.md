@@ -1,6 +1,6 @@
 # Run, test and build with gphp
 
-Install gphp with Go 1.25+ and run these commands from this directory.
+Install gphp with Go 1.27.5+ and run these commands from this directory.
 
 ```sh
 go install github.com/syumai/go-php/cmd/gphp@latest

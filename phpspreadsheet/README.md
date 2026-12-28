@@ -4,7 +4,7 @@ Create an Excel workbook with line items, formulas and a calculated total.
 
 ## Run with gphp
 
-From this directory, use Go 1.25+ to install the CLI once. No system PHP or Composer is required.
+From this directory, use Go 1.27.5+ to install the CLI once. No system PHP or Composer is required.
 
 ```sh
 go install github.com/syumai/go-php/cmd/gphp@latest

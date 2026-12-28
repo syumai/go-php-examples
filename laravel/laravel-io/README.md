@@ -20,7 +20,7 @@ The standalone checks ran concurrently. Times exclude dependency installation an
 
 ## Run the integration suite
 
-Use Go 1.25+, Git, Make and a POSIX shell. Run from this directory.
+Use Go 1.27.5+, Git, Make and a POSIX shell. Run from this directory.
 
 ```sh
 make test
