@@ -75,7 +75,7 @@ The compatibility directory compares upstream projects with native PHP.
 
 | Example | What it demonstrates |
 | --- | --- |
-| [Laravel](laravel/basic) | A Go HTTP server running Laravel routes, Blade, form validation and JSON responses |
+| [Laravel](laravel/basic) | A multi-page walking guide with Blade, route details, a trip planner and a JSON API |
 | [Laravel.io](laravel/laravel-io) | Run 224 upstream Pest tests (one upstream skip) using FreeType, PDO SQLite and OpenSSL with gphp, go-php and PHP CLI |
 | [Next.js + WordPress](wordpress) | Standalone WordPress with SQLite and optional Next.js, MySQL and Vercel deployment |
 | [Symfony + Twig](symfony) | Match a route with Symfony Routing, read the request with HttpFoundation and render a Twig view. |

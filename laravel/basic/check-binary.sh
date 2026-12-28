@@ -20,12 +20,21 @@ cd "$work"
 addr=127.0.0.1:${PORT:-18373}
 ./walks -addr "$addr" >server.log 2>&1 &
 server=$!
-sleep 0.5
+sleep 1
 url="http://$addr"
 curl --retry 5 --retry-connrefused --retry-delay 1 -fsS "$url/?minutes=40" -o page.html
 kill -0 "$server"
 grep -q Yanaka page.html
 if grep -q Sumida page.html; then exit 1; fi
+grep -Fq 'href="/walks/yanaka"' page.html
+curl -fsS "$url/walks/kanda" -o detail.html
+grep -Fq 'href="/plan?walk=kanda"' detail.html
+curl -fsS "$url/plan?walk=kanda" -o plan.html
+grep -Fq 'value="kanda" selected' plan.html
+curl -fsS "$url/itinerary?walk=kanda&start=09%3A00&pause=15" -o itinerary.html
+grep -Fq '<time>10:05</time>' itinerary.html
+test "$(curl -sS -o invalid.html -w '%{http_code}' "$url/itinerary?walk=kanda")" = 422
+grep -Fq 'role="alert"' invalid.html
 curl -fsS "$url/api/walks/kanda" | grep -q '"name":"Kanda"'
 curl -fsS -d 'minutes=60' "$url/api/plan" | grep -Fq '["yanaka","kanda"]'
 curl -fsS -H 'Content-Type: application/json' -d '{"minutes":60}' "$url/api/plan" | grep -Fq '["yanaka","kanda"]'

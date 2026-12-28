@@ -41,7 +41,7 @@ check_server() {
         gphp) request "$url/?name=Ada"; match='Hello, Ada!' ;;
         graphql-php) request -H 'Content-Type: application/json' -d '{"query":"{ ride(id: \"bay\") { name } }"}' "$url/"; match='Tokyo Bay' ;;
         intervention-image) request "$url/"; match='PNG' ;;
-        laravel/basic) request "$url/api/walks/kanda"; match='"name":"Kanda"' ;;
+        laravel/basic) request "$url/itinerary?walk=kanda&start=09%3A00&pause=15"; match='<time>10:05</time>' ;;
         league-csv) request "$url/"; match='"River": 20' ;;
         phpspreadsheet) request "$url/"; match='xl/workbook.xml' ;;
         slim) request -H 'Content-Type: application/json' -d '{"minutes":30}' "$url/plan"; match='Yoyogi Park' ;;
