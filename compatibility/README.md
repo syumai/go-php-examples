@@ -8,28 +8,31 @@ temporary directory. A successful check applies to the named operation.
 On macOS arm64 the selected suites reported 10,198 tests on each runtime,
 with no failures or errors. Both recorded 24,239 assertions, ten skips
 and six risky tests. The previous gaps in Symfony HttpFoundation and
-Validator closed with the addition of intl and GMP. All 55
+Validator closed with the addition of intl and GMP. All 75
 library checks succeeded. All 11 CLI commands succeeded on both runtimes.
 
 ## Reproduce
 
-Use Git, Python 3.10+, Go 1.25+ and Composer 2 with PHP 8.6.1. The native
+Use Git, Python 3.10+, Go 1.25+ and PHP 8.6.1. The native
 reference run uses a full PHP installation including GD with FreeType, Argon2, BCMath, GMP, intl,
 PDO SQLite, OpenSSL, DOM, libxml, mbstring, XML, XMLWriter, ZIP and zlib. Run these
 commands in this directory with a clean checkout. Use a development machine
 where you trust the locked packages and upstream tests.
 
 ```sh
-go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261228003543-eb4ed3d504e3
+go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261228145016-cc2046418b7f
 export PATH="$(go env GOPATH)/bin:$PATH"
-for project in . tools phpunit9 phpunit11 ../laravel; do
-    composer --working-dir="$project" install --prefer-dist --no-interaction --no-scripts
-done
+gphp mod download --locked --ignore-platform-req=ext-iconv --ignore-platform-req=ext-fileinfo --ignore-platform-req=ext-zip
+(cd tools && gphp mod download --locked --ignore-platform-req=ext-iconv)
+(cd phpunit9 && gphp mod download --locked)
+(cd phpunit11 && gphp mod download --locked)
+(cd ../laravel && gphp mod download --locked --ignore-platform-req=ext-iconv --ignore-platform-req=ext-fileinfo)
 python3 fetch.py
 python3 -m unittest test_metrics
 python3 run.py
 ```
 
+Both runtimes use the same vendor trees. The selected cases avoid the unsupported extension paths listed in the install commands.
 The Laravel tests need dev dependencies including Testbench. Install with
 `--no-dev` again before packaging the [Laravel example](../laravel).
 Set `GPHP` to an executable path to check a local build. Raw output stays
@@ -92,7 +95,7 @@ gphp run check.php symfony/http-kernel
   tests exercise unsupported fibers. Its line formatter checks an upstream
   vendor path that differs here. Symfony HttpKernel tests requiring isolated
   child processes cannot run in gphp.
-- [cases.php](cases.php) checks 55 library operations. For example, Doctrine
+- [cases.php](cases.php) checks 75 library operations. For example, Doctrine
   executes a SQLite query and rolls back a transaction, Flysystem uses memory storage
   and extension-based MIME detection, and Finder searches a nested fixture
   directory. Finder at the virtual root can yield different results.

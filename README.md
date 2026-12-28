@@ -68,7 +68,7 @@ development suite for comparing upstream projects with native PHP.
 ## Compatibility
 
 The [test report](compatibility/RESULTS.md) compares 10,198 upstream tests,
-55 library operations and 11 CLI commands with native PHP.
+75 library operations and 11 CLI commands with native PHP.
 
 The framework examples use different PHP extension subsets. See each README for
 the supported features and build dependencies. The WordPress example retains

@@ -78,6 +78,26 @@ Each row runs in a new process. See [the methodology](README.md) for scope and f
 | symfony/uid v8.2.1 | Round-trip a UUID | OK | OK |
 | doctrine/inflector 2.1.1 | Pluralize a noun | OK | OK |
 | league/mime-type-detection 1.17.0 | Detect a MIME type from an extension | OK | OK |
+| symfony/http-foundation v8.2.2 | Parse a JSON request and negotiate languages | OK | OK |
+| symfony/event-dispatcher v8.2.1 | Respect priority and stop propagation | OK | OK |
+| symfony/mime v8.2.2 | Encode a Unicode email subject | OK | OK |
+| symfony/clock v8.2.0 | Advance a mock clock across midnight | OK | OK |
+| symfony/var-exporter v8.2.2 | Restore shared object identity | OK | OK |
+| symfony/var-dumper v8.2.1 | Inspect an array without printing it | OK | OK |
+| guzzlehttp/promises 2.6.5 | Recover from a rejected promise | OK | OK |
+| slim/psr7 1.9.0 | Keep the original request immutable | OK | OK |
+| nikic/fast-route 1.4.0 | Dispatch constrained route parameters | OK | OK |
+| league/container 5.2.0 | Resolve a shared factory once | OK | OK |
+| league/config v1.2.0 | Validate typed configuration | OK | OK |
+| league/flysystem-memory 3.31.0 | Move a binary file and check its size | OK | OK |
+| nette/schema v1.4.0 | Reject a value below a numeric minimum | OK | OK |
+| masterminds/html5 2.13.0 | Parse malformed HTML into a DOM tree | OK | OK |
+| ramsey/collection 2.1.1 | Filter a typed collection | OK | OK |
+| phpoption/phpoption 1.10.0 | Map present and absent values | OK | OK |
+| composer/pcre 3.4.0 | Extract Unicode named captures | OK | OK |
+| illuminate/macroable v13.49.0 | Bind a closure to a macro receiver | OK | OK |
+| laravel/serializable-closure v2.2.0 | Serialize a closure with a captured variable | OK | OK |
+| dflydev/dot-access-data v3.0.3 | Update nested configuration by path | OK | OK |
 ## Command-line tools
 
 | Package | Check | PHP CLI | gphp |

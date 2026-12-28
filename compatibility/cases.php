@@ -229,4 +229,104 @@ return [
         Doctrine\Inflector\InflectorFactory::create()->build()->pluralize('child') === 'children'],
     'league/mime-type-detection' => ['Detect a MIME type from an extension', fn () =>
         (new League\MimeTypeDetection\ExtensionMimeTypeDetector())->detectMimeTypeFromPath('book.pdf') === 'application/pdf'],
+    'symfony/http-foundation' => ['Parse a JSON request and negotiate languages', function () {
+        $request = Request::create('/api', 'POST', [], [], [], [
+            'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT_LANGUAGE' => 'fr;q=0.5, ja',
+        ], '{"id":42}');
+        return $request->toArray() === ['id' => 42] && $request->getPreferredLanguage(['fr', 'ja']) === 'ja';
+    }],
+    'symfony/event-dispatcher' => ['Respect priority and stop propagation', function () {
+        $events = new Symfony\Component\EventDispatcher\EventDispatcher();
+        $events->addListener('save', fn () => throw new RuntimeException('Propagation continued'));
+        $events->addListener('save', fn ($e) => $e->stopPropagation(), 10);
+        return $events->dispatch(new Symfony\Contracts\EventDispatcher\Event(), 'save')->isPropagationStopped();
+    }],
+    'symfony/mime' => ['Encode a Unicode email subject', function () {
+        $message = (new Symfony\Component\Mime\Email())->from('a@example.com')->to('b@example.com')
+            ->subject('東京')->text('message');
+        return str_contains(strtolower($message->toString()), 'subject: =?utf-8?');
+    }],
+    'symfony/clock' => ['Advance a mock clock across midnight', function () {
+        $clock = new Symfony\Component\Clock\MockClock('2024-02-28 23:59:59 UTC');
+        $clock->sleep(2);
+        return $clock->now()->format('Y-m-d H:i:s') === '2024-02-29 00:00:01';
+    }],
+    'symfony/var-exporter' => ['Restore shared object identity', function () {
+        $item = (object) ['id' => 42];
+        $copy = eval('return '.Symfony\Component\VarExporter\VarExporter::export([$item, $item]).';');
+        return $copy[0] === $copy[1] && $copy[0] !== $item && $copy[1]->id === 42;
+    }],
+    'symfony/var-dumper' => ['Inspect an array without printing it', fn () =>
+        str_contains((new Symfony\Component\VarDumper\Dumper\CliDumper())->dump(
+            (new Symfony\Component\VarDumper\Cloner\VarCloner())->cloneVar(['answer' => 42]), true
+        ), 'answer')],
+    'guzzlehttp/promises' => ['Recover from a rejected promise', fn () =>
+        (new GuzzleHttp\Promise\RejectedPromise('bad'))->otherwise(fn ($reason) => strlen($reason))
+            ->then(fn ($n) => $n * 14)->wait() === 42],
+    'slim/psr7' => ['Keep the original request immutable', function () {
+        $request = (new Slim\Psr7\Factory\ServerRequestFactory())->createServerRequest('GET', '/a');
+        $copy = $request->withHeader('X-Tag', ['a', 'b']);
+        return !$request->hasHeader('X-Tag') && $copy->getHeaderLine('x-tag') === 'a,b';
+    }],
+    'nikic/fast-route' => ['Dispatch constrained route parameters', function () {
+        $router = FastRoute\simpleDispatcher(fn ($r) => $r->addRoute('GET', '/items/{id:\d+}', 'item'));
+        return $router->dispatch('GET', '/items/42') === [FastRoute\Dispatcher::FOUND, 'item', ['id' => '42']]
+            && $router->dispatch('GET', '/items/x')[0] === FastRoute\Dispatcher::NOT_FOUND;
+    }],
+    'league/container' => ['Resolve a shared factory once', function () {
+        $container = new League\Container\Container();
+        $container->addShared('test', fn () => new stdClass());
+        return $container->get('test') === $container->get('test');
+    }],
+    'league/config' => ['Validate typed configuration', function () {
+        $config = new League\Config\Configuration(['limit' => Nette\Schema\Expect::int()->min(1)]);
+        $config->set('limit', 42);
+        return $config->get('limit') === 42;
+    }],
+    'league/flysystem-memory' => ['Move a binary file and check its size', function () {
+        $fs = new League\Flysystem\Filesystem(new League\Flysystem\InMemory\InMemoryFilesystemAdapter(
+            mimeTypeDetector: new League\MimeTypeDetection\ExtensionMimeTypeDetector()
+        ));
+        $fs->write('a', "a\0b");
+        $fs->move('a', 'dir/b');
+        return !$fs->fileExists('a') && $fs->fileSize('dir/b') === 3 && $fs->read('dir/b') === "a\0b";
+    }],
+    'nette/schema' => ['Reject a value below a numeric minimum', function () {
+        try {
+            (new Nette\Schema\Processor())->process(Nette\Schema\Expect::int()->min(1), 0);
+            return false;
+        } catch (Nette\Schema\ValidationException $e) {
+            return true;
+        }
+    }],
+    'masterminds/html5' => ['Parse malformed HTML into a DOM tree', function () {
+        $doc = (new Masterminds\HTML5())->loadHTML('<main><p>one<p>two</main>');
+        return $doc->getElementsByTagName('p')->item(1)->textContent === 'two';
+    }],
+    'ramsey/collection' => ['Filter a typed collection', fn () =>
+        (new Ramsey\Collection\Collection('int', [1, 2, 3]))->filter(fn ($n) => $n > 1)->count() === 2],
+    'phpoption/phpoption' => ['Map present and absent values', fn () =>
+        PhpOption\Option::fromValue(21)->map(fn ($n) => 2 * $n)->get() === 42
+        && PhpOption\Option::fromValue(null)->getOrElse('fallback') === 'fallback'],
+    'composer/pcre' => ['Extract Unicode named captures', function () {
+        return Composer\Pcre\Preg::isMatch('/^(?<city>\p{L}+)$/u', '東京', $matches) && $matches['city'] === '東京';
+    }],
+    'illuminate/macroable' => ['Bind a closure to a macro receiver', function () {
+        $instance = new class {
+            use Illuminate\Support\Traits\Macroable;
+            private int $base = 21;
+        };
+        $instance::macro('twice', function () { return $this->base * 2; });
+        return $instance->twice() === 42;
+    }],
+    'laravel/serializable-closure' => ['Serialize a closure with a captured variable', function () {
+        $factor = 7;
+        $object = new Laravel\SerializableClosure\SerializableClosure(fn ($value) => $value * $factor);
+        return unserialize(serialize($object))(6) === 42;
+    }],
+    'dflydev/dot-access-data' => ['Update nested configuration by path', function () {
+        $data = new Dflydev\DotAccessData\Data();
+        $data->set('user.email', 'a@example.com');
+        return $data->get('user')['email'] === 'a@example.com';
+    }],
 ];
