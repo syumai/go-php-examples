@@ -1,17 +1,11 @@
 #!/bin/sh
-# Use only this module and its file proxy, even with an empty Go module cache.
 set -eu
 cd "$(dirname "$0")"
 export GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=0 GOFLAGS=-mod=readonly
-export GOPROXY="file://$PWD/offline/proxy" GONOPROXY=none GOSUMDB=off
 
 # Composer and Go both recognize vendor/. Keep Composer's layout intact.
 if [ ! -f vendor/autoload.php ]; then
-    if [ -e vendor ]; then
-        echo "Move the incomplete vendor directory aside first." >&2
-        exit 1
-    fi
-    tar -xzf offline/php.tar.gz
+    go run github.com/syumai/go-php/cmd/gphp mod download --locked --no-dev --ignore-platform-req=ext-iconv
 fi
 case "${1-}" in
     test) exec go test -count=1 ./... ;;

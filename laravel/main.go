@@ -16,7 +16,7 @@ func main() {
 	addr := flag.String("addr", "127.0.0.1:8080", "listen address")
 	flag.Parse()
 	if _, err := os.Stat("vendor/autoload.php"); err != nil {
-		log.Fatal("Run composer install in the laravel directory first.")
+		log.Fatal("Run ./local to install the locked packages with gphp.")
 	}
 	cfg := php.Config{Root: "."}
 	server := http.Server{

@@ -7,9 +7,10 @@ No local PHP installation is required.
 
 ## Run locally without a database service
 
-Copy this directory, including `offline/`. Use Go 1.26+ and a POSIX shell.
-The standalone server uses the bundled WordPress tree, go-php and SQLite.
-It requires no npm installation, MySQL, PHP CLI, credentials or downloads.
+Use Go 1.26+, a POSIX shell, curl, tar and shasum. The launcher downloads
+the pinned WordPress and SQLite plugin releases and verifies their SHA-256
+digests on first use. Go Modules fetches go-php. No local MySQL server,
+npm installation, PHP CLI or database credentials are required.
 
 ```sh
 ./local test
@@ -53,6 +54,7 @@ For the standalone server, use the same environment and run the following
 in place of the npm commands.
 
 ```sh
+sh scripts/prepare.sh
 WP_LISTEN=127.0.0.1:3000 go run ./cmd/server
 ```
 
@@ -66,7 +68,7 @@ with the `wp_` prefix and does not migrate that data.
 - [app/route.go](app/route.go) delegates requests to [site](site/site.go).
   Next.js rewrites nested paths to the root handler. [api/index.go](api/index.go)
   provides a Vercel Go entry point with rewrites in [vercel.json](vercel.json).
-- The checked-in `site/wp.zip` contains the complete upstream directory tree.
+- The generated `site/wp.zip` contains the complete upstream directory tree.
   Go embeds it, prepares the PHP filesystem once and serves assets from the same tree.
   Each dynamic request runs its own PHP interpreter.
 - [wp-config.php](site/wordpress/wp-config.php) supplies site settings and salts.
@@ -74,7 +76,7 @@ with the `wp_` prefix and does not migrate that data.
   `wpdb`. It passes SQL to [Go](site/bridge.go) on one pooled connection per
   request. Database credentials stay in Go. This sample does not require mysqli.
 
-Rebuild from the pinned, SHA-256-verified release with `sh scripts/bundle.sh`.
+The npm build and dev scripts prepare the archive automatically. Before direct Go commands, run `sh scripts/prepare.sh`. Rebuild from the pinned, SHA-256-verified release with `sh scripts/bundle.sh`.
 To include a custom theme, copy it into `wp-content/themes/` in a clean
 unpacked distribution and run the following from this project.
 

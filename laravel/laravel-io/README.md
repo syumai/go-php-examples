@@ -6,7 +6,7 @@ runs through the Go library, gphp and native PHP CLI. Each process uses a
 new SQLite database in memory. PHP handles session cookie encryption through
 its OpenSSL extension in all three runs.
 
-The [published interpreter](https://github.com/syumai/go-php/commit/eb4ed3d504e3fbb0f28e59a08634623576311d6d)
+The [published interpreter](https://github.com/syumai/go-php/commit/fc493a49dd5b93bca6bebac43e0dd477a1530210)
 includes intl, GMP, PDO SQLite, OpenSSL and GD with FreeType. The example uses no PHP function replacements.
 
 | Runtime | Passed | Assertions | Errors | Skips | PHPUnit time |
@@ -18,26 +18,27 @@ includes intl, GMP, PDO SQLite, OpenSSL and GD with FreeType. The example uses n
 Times are from one run on macOS arm64 with Go 1.27.5 and cgo disabled.
 These times exclude dependency installation and compilation and are not isolated benchmarks.
 
-## Run offline
+## Run the integration suite
 
-Use Go 1.25+, a POSIX shell and tar. Run from this directory. The bundled
-application and its locked test dependencies are extracted into a fresh
-temporary tree for each runtime. The PHP CLI reference run is optional.
+Use Go 1.25+, Git and a POSIX shell. Run from this directory.
 
 ```sh
 ./local
 ```
 
-Both gphp and the Go library should report 224 tests, 514 assertions
-and one upstream skip. No Git checkout, Composer or database server is
-required. The fixture excludes proprietary livewire/flux. See
-[offline/README.md](offline/README.md) for the exact scope and licenses.
+The launcher fetches the pinned application in a temporary checkout and
+builds gphp using Go Modules. `gphp mod download --locked` installs the
+locked dependencies with plugins and scripts disabled. No system PHP,
+Composer installation or database server is needed. The script skips
+the PHP upper bound, php-64bit, curl, zip, fileinfo and iconv checks
+for this test selection. Both gphp and the Go library should report
+224 tests, 514 assertions and one upstream skip.
 
 ## Optional comparison with native PHP
 
-Use Go 1.25+, Git, Composer 2 and PHP CLI with GD (FreeType), PDO SQLite, OpenSSL and the
-extensions required by the app's lockfile. Run from this directory on a
-machine where you trust the upstream code.
+Also install PHP CLI with GD (FreeType), PDO SQLite, OpenSSL and the
+extensions required by the app. Use a machine where you trust the
+upstream code.
 
 ```sh
 ./check.sh

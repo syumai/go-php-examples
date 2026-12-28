@@ -7,10 +7,19 @@ The controller, routes, views and Composer packages stay in the Laravel tree.
 
 ## Run the Go server
 
-Copy this directory, including `offline/`, and run the following commands
-here with Go 1.25+, a POSIX shell and tar. The launcher uses the bundled
-Go module proxy and extracts the locked production packages into `vendor/`
-on first use. PHP, Composer and network access are unnecessary.
+With gphp installed, run these commands from this directory.
+
+```sh
+gphp mod download --locked --no-dev --ignore-platform-req=ext-fileinfo --ignore-platform-req=ext-iconv
+gphp http run -addr 127.0.0.1:8080 public/index.php
+```
+
+This example skips install checks for `ext-fileinfo`, `ext-iconv`. The sample
+uses only features supported by the embedded interpreter.
+
+To run the Go integration tests and server, use Go 1.25+ and a POSIX shell.
+The launcher builds the pinned gphp with Go Modules and runs the same
+locked install on first use. No system PHP or Composer is required.
 
 ```sh
 ./local test
@@ -65,7 +74,6 @@ license does not resolve that warning.
 ## Separate integration suite
 
 [Laravel.io](laravel-io) runs tests from the community portal, including SQLite-backed article creation, API requests and encrypted session cookies.
-
 
 The launcher uses `-mod=readonly` so Go leaves Composer's vendor directory
 alone. It preserves existing installations. To reset the PHP packages,

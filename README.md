@@ -2,35 +2,44 @@
 
 Runnable applications using [go-php](https://github.com/syumai/go-php).
 Start with [Laravel](laravel) for a front controller, or [gphp](gphp) to run a PHP script.
-Each example is a standalone directory with its own Go module, launcher
-and offline dependencies. Copy the complete directory to another machine.
-A parent checkout, PHP installation, Composer and remote services are
-unnecessary for the local examples.
+Each example is a standalone directory with its own launcher and Go
+module. Copy just that directory and follow its README. The first run
+downloads dependencies. No sibling checkout, system PHP installation
+or global Composer command is required for the local examples.
 
 ## Quick start
 
-Use Go 1.25+ (1.26+ for WordPress), a POSIX shell and tar. From the
-example directory, follow its README. For example, in `symfony/` run
+Install gphp once with Go 1.25+ if needed.
+
+```sh
+go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261228132527-fc493a49dd5b
+```
+
+With gphp on your PATH, run a PHP application directly. From `commonmark/` run
+
+```sh
+gphp mod download --locked --no-dev
+gphp http run public/index.php
+```
+
+Alternatively, use Go 1.25+ (1.26+ for WordPress) and a POSIX shell to
+test and run the Go integration. In `symfony/` run
 
 ```sh
 ./local test
 ./local
 ```
 
-Open http://127.0.0.1:8080/bay. Stop the server before starting another
-example on port 8080. See the individual READMEs for the CLI, embedded
-receipt and Laravel.io test runner. The optional PHP CLI comparisons,
-Next.js build and Vercel deployment have separate prerequisites.
+Open http://127.0.0.1:8080/bay. The launcher uses Go Modules to build
+the pinned gphp and installs the packages in composer.lock on first use.
+See each README for any platform checks skipped by the example.
+Laravel.io also needs Git. WordPress downloads verified upstream archives
+with curl, shasum and tar and uses SQLite locally. Native PHP comparisons,
+Next.js builds and Vercel deployment have separate prerequisites.
 
-Go may print "downloading" when populating an empty cache. The launcher
-only reads module archives from the example's `offline/proxy/` directory.
-The copies share identical Git objects, but each checkout needs disk space
-for its own self-contained files. The compatibility directory is a separate
+Run `./scripts/check-standalone.sh` to check examples in isolated
+directories from the Git index. The compatibility directory is a separate
 development suite for comparing upstream projects with native PHP.
-
-Run `./scripts/check-standalone.sh` to check the staged directories one
-at a time with fresh module caches. Each example includes dependency
-provenance in `offline/README.md`. Read its notices before redistribution.
 
 ## Frameworks and libraries
 

@@ -1,8 +1,8 @@
 # Run, test and build with gphp
 
-Run these commands here with Go 1.25+ and a POSIX shell. The launcher builds
-the pinned gphp CLI from the included module archive. It works without a
-global gphp installation, PHP, Composer or network access.
+Use Go 1.25+ and a POSIX shell. The launcher builds the pinned gphp CLI
+using Go Modules. If gphp is installed, replace `./local` with `gphp` and
+create `bin/` before building.
 
 ```sh
 ./local run public/index.php Ada

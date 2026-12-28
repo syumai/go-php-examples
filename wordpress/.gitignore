@@ -8,3 +8,5 @@ node_modules/
 /bin/
 /.local/
 /.wp-setup-*/
+/site/wp.zip
+/cmd/local/sqlite-plugin.zip

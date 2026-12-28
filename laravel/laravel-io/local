@@ -1,7 +1,5 @@
 #!/bin/sh
-# Use only this module and its file proxy, even with an empty Go module cache.
 set -eu
 cd "$(dirname "$0")"
 export GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=0 GOFLAGS=-mod=readonly
-export GOPROXY="file://$PWD/offline/proxy" GONOPROXY=none GOSUMDB=off
-exec ./check.sh --offline
+exec ./check.sh --go-only

@@ -1,10 +1,9 @@
 #!/bin/sh
-# Exercise each example from the Git index with an empty module cache.
+# Exercise each example from the Git index in a separate directory.
 set -eu
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-export GOMODCACHE="$work/modules" GOCACHE="$work/build"
 for file in */local laravel/laravel-io/local; do
     dir=${file%/local}
     echo "Checking $dir"
@@ -31,5 +30,4 @@ for file in */local laravel/laravel-io/local; do
         esac
     )
     rm -rf "$work/example" "$work/copy"
-    go clean -modcache
 done

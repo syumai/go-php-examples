@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Run WordPress with go-php, Next.js Go Route Handlers and MySQL or MariaDB",
   "scripts": {
-    "test": "CGO_ENABLED=0 go test ./...",
-    "build": "go mod download && next build",
-    "dev": "next dev",
+    "test": "./local test",
+    "build": "sh scripts/prepare.sh && go mod download && next build",
+    "dev": "sh scripts/prepare.sh && next dev",
     "start": "next start",
     "test:publish": "node scripts/publish.mjs"
   },
