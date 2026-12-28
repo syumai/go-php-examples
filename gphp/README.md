@@ -1,21 +1,24 @@
 # Run, test and build with gphp
 
-Use Go 1.25+ and a POSIX shell. The launcher builds the pinned gphp CLI
-using Go Modules. If gphp is installed, replace `./local` with `gphp` and
-create `bin/` before building.
+Install gphp with Go 1.25+ and run these commands from this directory.
 
 ```sh
-./local run public/index.php Ada
-./local test
-./local build -o ./bin/hello public/index.php
+go install github.com/syumai/go-php/cmd/gphp@latest
+mkdir -p bin
+gphp run public/index.php Ada
+gphp test
+gphp build -o ./bin/hello public/index.php
 ./bin/hello Ada
 ```
 
 Both commands that pass `Ada` print `Hello, Ada!`. To serve the same script over HTTP, run
 
 ```sh
-./local http run public/index.php
+gphp http run public/index.php
 ```
 
 Open http://localhost:8080/?name=Ada to see the greeting.
 The entry point loads src/greeting.php with a relative include.
+
+To use the pinned version with a POSIX shell, replace `gphp` with `./local`.
+The launcher builds it through Go Modules.

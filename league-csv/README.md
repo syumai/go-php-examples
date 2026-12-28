@@ -2,10 +2,9 @@
 
 Read a CSV file with quoted fields and aggregate distance by route.
 
-With gphp installed, run these commands from this directory.
+Run this command from this directory. gphp installs the locked dependencies on first use.
 
 ```sh
-gphp mod download --locked --no-dev
 gphp http run -addr 127.0.0.1:8080 public/index.php
 ```
 

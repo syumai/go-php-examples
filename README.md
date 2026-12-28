@@ -12,13 +12,13 @@ or global Composer command is required for the local examples.
 Install gphp once with Go 1.25+ if needed.
 
 ```sh
-go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261228150523-ab0d64f4261f
+go install github.com/syumai/go-php/cmd/gphp@latest
 ```
 
-With gphp on your PATH, run a PHP application directly. From `commonmark/` run
+When `vendor/` is missing, gphp installs packages from the lock file on first use.
+From `commonmark/` run
 
 ```sh
-gphp mod download --locked --no-dev
 gphp http run public/index.php
 ```
 

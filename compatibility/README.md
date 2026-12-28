@@ -20,7 +20,7 @@ commands in this directory with a clean checkout. Use a development machine
 where you trust the locked packages and upstream tests.
 
 ```sh
-go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261228150523-ab0d64f4261f
+go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261228152258-b4085527ffb2
 export PATH="$(go env GOPATH)/bin:$PATH"
 gphp mod download --locked --ignore-platform-req=ext-iconv --ignore-platform-req=ext-fileinfo --ignore-platform-req=ext-zip
 (cd tools && gphp mod download --locked --ignore-platform-req=ext-iconv)
