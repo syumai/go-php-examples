@@ -29,9 +29,9 @@ for file in $(git ls-files "*/go.mod"); do
                 ./bin/receipt tea coffee | grep -q '770 JPY' ;;
             laravel/laravel-io|wordpress) make test ;;
             *)
-                flags=$(sed -n 's/^gphp mod download //p' README.md | tail -1)
-                gphp mod download ${flags:?missing install flags}
+                gphp mod download --locked --no-dev
                 gphp run -l public/index.php
+                if [ -d tests ]; then gphp test tests; fi
                 go test -mod=readonly -count=1 ./... ;;
         esac
     )

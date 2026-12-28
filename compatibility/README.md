@@ -22,17 +22,17 @@ where you trust the locked packages and upstream tests.
 ```sh
 go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261228163035-666b9b09b932
 export PATH="$(go env GOPATH)/bin:$PATH"
-gphp mod download --locked --ignore-platform-req=ext-iconv --ignore-platform-req=ext-fileinfo --ignore-platform-req=ext-zip
-(cd tools && gphp mod download --locked --ignore-platform-req=ext-iconv)
+gphp mod download --locked
+(cd tools && gphp mod download --locked)
 (cd phpunit9 && gphp mod download --locked)
 (cd phpunit11 && gphp mod download --locked)
-(cd ../laravel/basic && gphp mod download --locked --ignore-platform-req=ext-iconv --ignore-platform-req=ext-fileinfo)
+(cd ../laravel/basic && gphp mod download --locked)
 python3 fetch.py
 python3 -m unittest test_metrics
 python3 run.py
 ```
 
-Both runtimes use the same vendor trees. The selected cases avoid the unsupported extension paths listed in the install commands.
+Both runtimes use the same vendor trees. The locked installs check all required extensions.
 The Laravel tests need dev dependencies including Testbench. Install with
 `--no-dev` again before packaging the [Laravel example](../laravel/basic).
 Set `GPHP` to an executable path to check a local build. Raw output stays
@@ -97,7 +97,7 @@ gphp run check.php symfony/http-kernel
   child processes cannot run in gphp.
 - [cases.php](cases.php) checks 75 library operations. For example, Doctrine
   executes a SQLite query and rolls back a transaction, Flysystem uses memory storage
-  and extension-based MIME detection, and Finder searches a nested fixture
+  and fileinfo to detect MIME types from bytes, and Finder searches a nested fixture
   directory. Finder at the virtual root can yield different results.
 - The CLI checks use small local fixtures. PHPStan runs in debug mode with
   one process. The gphp invocation sets `USE_ZEND_ALLOC=0` because the default

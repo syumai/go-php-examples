@@ -8,12 +8,8 @@ From this directory, use Go 1.27.5+ to install the CLI once. No system PHP or Co
 
 ```sh
 go install github.com/syumai/go-php/cmd/gphp@latest
-gphp mod download --locked --no-dev --ignore-platform-req=ext-iconv
 gphp http run -addr 127.0.0.1:8080 public/index.php
 ```
-
-This example skips install checks for `ext-iconv`. The sample
-uses only features supported by the embedded interpreter.
 
 In another terminal, try this request.
 
@@ -39,7 +35,7 @@ Stop any running server first. If gphp has already installed the packages,
 skip the download. Use `-mod=readonly` so Go leaves PHP's `vendor/` alone.
 
 ```sh
-gphp mod download --locked --no-dev --ignore-platform-req=ext-iconv
+gphp mod download --locked --no-dev
 go test -mod=readonly ./...
 go run -mod=readonly .
 ```

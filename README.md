@@ -33,9 +33,8 @@ gphp http build -o ../commonmark-server public/index.php
 ../commonmark-server -addr 127.0.0.1:8080
 ```
 
-All 11 examples with a public/index.php support both commands. Dompdf,
-Laravel, PhpSpreadsheet and Symfony require the explicit install flags in
-their READMEs before the first run.
+All 11 examples with a `public/index.php` support both commands.
+The PHP extensions required by these apps are built into gphp.
 In gphp/ you can also run `go tool gphp test` with the version in go.mod.
 WordPress uses its own Go routing and database integration. Embed uses a Go
 callback, and Laravel.io runs upstream tests in a temporary checkout.
@@ -46,7 +45,7 @@ To run the custom Go handler in `symfony/`, install the PHP packages first.
 Use `-mod=readonly` to keep Go from treating PHP's `vendor/` as Go modules.
 
 ```sh
-gphp mod download --locked --no-dev --ignore-platform-req=ext-iconv
+gphp mod download --locked --no-dev
 go test -mod=readonly ./...
 go run -mod=readonly .
 ```
@@ -55,7 +54,7 @@ Open http://127.0.0.1:8080/bay.
 The locked installer fetches two pinned Composer runtime classes and
 their license, without downloading or running the Composer PHAR.
 Move any vendor/ created by an older installer aside before reinstalling.
-See each README for any platform checks skipped by the example.
+Laravel.io documents its remaining platform exceptions.
 Laravel.io and WordPress use Make for setup and testing. Laravel.io needs
 Git. WordPress requires Go 1.27.5+ and downloads verified upstream archives
 with curl, shasum and tar and uses SQLite locally. Native PHP comparisons,

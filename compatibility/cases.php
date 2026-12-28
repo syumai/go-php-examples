@@ -109,12 +109,11 @@ return [
         (new Parsedown())->text('**Hello**') === '<p><strong>Hello</strong></p>'],
     'league/csv' => ['Read a quoted CSV field', fn () =>
         League\Csv\Reader::fromString('1,"A,B"')->first() === ['1','A,B']],
-    'league/flysystem' => ['In-memory read/write with extension-based MIME detection', function () {
-        $fs = new League\Flysystem\Filesystem(new League\Flysystem\InMemory\InMemoryFilesystemAdapter(
-            mimeTypeDetector: new League\MimeTypeDetection\ExtensionMimeTypeDetector()
-        ));
-        $fs->write('notes/example.txt','Hello');
-        return $fs->read('notes/example.txt') === 'Hello';
+    'league/flysystem' => ['Read, write and detect PDF content with fileinfo', function () {
+        $fs = new League\Flysystem\Filesystem(new League\Flysystem\InMemory\InMemoryFilesystemAdapter());
+        $fs->write('notes/example.bin', '%PDF-1.7');
+        return $fs->read('notes/example.bin') === '%PDF-1.7'
+            && $fs->mimeType('notes/example.bin') === 'application/pdf';
     }],
     'league/uri' => ['Read the host of a URI', fn () =>
         League\Uri\Uri::new('https://example.org/foo')->getHost() === 'example.org'],
@@ -227,8 +226,8 @@ return [
     }],
     'doctrine/inflector' => ['Pluralize a noun', fn () =>
         Doctrine\Inflector\InflectorFactory::create()->build()->pluralize('child') === 'children'],
-    'league/mime-type-detection' => ['Detect a MIME type from an extension', fn () =>
-        (new League\MimeTypeDetection\ExtensionMimeTypeDetector())->detectMimeTypeFromPath('book.pdf') === 'application/pdf'],
+    'league/mime-type-detection' => ['Detect a MIME type from a buffer', fn () =>
+        (new League\MimeTypeDetection\FinfoMimeTypeDetector())->detectMimeTypeFromBuffer('%PDF-1.7') === 'application/pdf'],
     'symfony/http-foundation' => ['Parse a JSON request and negotiate languages', function () {
         $request = Request::create('/api', 'POST', [], [], [], [
             'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT_LANGUAGE' => 'fr;q=0.5, ja',
@@ -284,9 +283,7 @@ return [
         return $config->get('limit') === 42;
     }],
     'league/flysystem-memory' => ['Move a binary file and check its size', function () {
-        $fs = new League\Flysystem\Filesystem(new League\Flysystem\InMemory\InMemoryFilesystemAdapter(
-            mimeTypeDetector: new League\MimeTypeDetection\ExtensionMimeTypeDetector()
-        ));
+        $fs = new League\Flysystem\Filesystem(new League\Flysystem\InMemory\InMemoryFilesystemAdapter());
         $fs->write('a', "a\0b");
         $fs->move('a', 'dir/b');
         return !$fs->fileExists('a') && $fs->fileSize('dir/b') === 3 && $fs->read('dir/b') === "a\0b";

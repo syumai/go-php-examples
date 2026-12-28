@@ -13,8 +13,7 @@ go build -o "$work/gphp" github.com/syumai/go-php/cmd/gphp
 (
     cd "$work/app"
     "$work/gphp" mod download --locked --ignore-platform-req=php+ --ignore-platform-req=php-64bit \
-        --ignore-platform-req=ext-curl --ignore-platform-req=ext-zip \
-        --ignore-platform-req=ext-fileinfo --ignore-platform-req=ext-iconv
+        --ignore-platform-req=ext-curl
 )
 cp sqlite.php "$work/baseline.php"
 set -- --colors=never --display-skipped

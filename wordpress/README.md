@@ -26,7 +26,8 @@ when returning to a site. This loopback example serializes PHP requests.
 
 The standalone path uses [SQLite Database Integration 2.1.16](https://downloads.wordpress.org/plugin/sqlite-database-integration.2.1.16.zip)
 (GPL-2.0-or-later, license included in cmd/local/sqlite-plugin.zip).
-The setup adapts two version checks to PDO SQLite. The upstream archive
+The plugin uses the built-in SQLite3 extension for its version checks
+and PDO SQLite for queries. Its PHP sources are installed unchanged. The upstream archive
 has SHA-256 `ccc69cada05983e6c2dac8c0962b548c437b4c96c00ea41b0e130fc128671391`.
 
 ## Optional Next.js and MySQL configuration

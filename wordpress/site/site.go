@@ -294,22 +294,5 @@ func unpackLocal(root string, plugin []byte) error {
 	if err != nil {
 		return err
 	}
-	if err = os.WriteFile(filepath.Join(content, "db.php"), drop, 0600); err != nil {
-		return err
-	}
-
-	// The plugin only needs the SQLite version for diagnostics. Query the
-	// bundled PDO driver because this PHP build has no separate SQLite3 class.
-	for _, file := range []string{"class-wp-sqlite-db.php", "class-wp-sqlite-translator.php"} {
-		path := filepath.Join(content, "plugins/sqlite-database-integration/wp-includes/sqlite", file)
-		src, err := os.ReadFile(path)
-		if err != nil {
-			return err
-		}
-		src = bytes.ReplaceAll(src, []byte("SQLite3::version()['versionString']"), []byte("(new PDO('sqlite::memory:'))->getAttribute(PDO::ATTR_SERVER_VERSION)"))
-		if err = os.WriteFile(path, src, 0600); err != nil {
-			return err
-		}
-	}
-	return nil
+	return os.WriteFile(filepath.Join(content, "db.php"), drop, 0600)
 }

@@ -8,18 +8,17 @@ From this directory, use Go 1.27.5+ to install the CLI once. No system PHP or Co
 
 ```sh
 go install github.com/syumai/go-php/cmd/gphp@latest
-gphp mod download --locked --no-dev --ignore-platform-req=ext-fileinfo --ignore-platform-req=ext-iconv --ignore-platform-req=ext-zip
 gphp http run -addr 127.0.0.1:8080 public/index.php
 ```
-
-This example skips install checks for `ext-fileinfo`, `ext-iconv`, `ext-zip`. The sample
-uses only features supported by the embedded interpreter.
 
 In another terminal, try this request.
 
 ```sh
 curl -fsS http://127.0.0.1:8080/ -o /tmp/budget.xlsx
 ```
+
+Run `gphp test` after installing the dependencies to write and reload the
+workbook with PhpSpreadsheet and PHP's built-in ZIP extension.
 
 Open the workbook and change a quantity. The initial total in D4 is 4,800.
 
@@ -39,7 +38,7 @@ Stop any running server first. If gphp has already installed the packages,
 skip the download. Use `-mod=readonly` so Go leaves PHP's `vendor/` alone.
 
 ```sh
-gphp mod download --locked --no-dev --ignore-platform-req=ext-fileinfo --ignore-platform-req=ext-iconv --ignore-platform-req=ext-zip
+gphp mod download --locked --no-dev
 go test -mod=readonly ./...
 go run -mod=readonly .
 ```

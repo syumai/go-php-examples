@@ -11,12 +11,8 @@ From this directory, use Go 1.27.5+ to install the CLI once. No system PHP or Co
 
 ```sh
 go install github.com/syumai/go-php/cmd/gphp@latest
-gphp mod download --locked --no-dev --ignore-platform-req=ext-fileinfo --ignore-platform-req=ext-iconv
 gphp http run -addr 127.0.0.1:8080 public/index.php
 ```
-
-This example skips install checks for `ext-fileinfo`, `ext-iconv`. The sample
-uses only features supported by the embedded interpreter.
 
 Open http://127.0.0.1:8080/ or try these requests.
 
@@ -58,8 +54,8 @@ packages. Provide the sources and relinking material described in the
 Use `gphp licenses -strict -binary bin/walks` to fail on unresolved
 metadata. Keep generated reports outside the packaged directory.
 
-With this lockfile, the production build reports 75 Composer packages.
-The development build reports 79 and flags missing license files for
+With this lockfile, the production build reports 74 Composer packages.
+The development build reports 78 and flags missing license files for
 orchestra/sidekick and orchestra/testbench-core. Both reports flag the
 missing application license at the project root. The interpreter's MIT
 license does not resolve that warning.
@@ -74,7 +70,7 @@ Stop any running server first. If gphp has already installed the packages,
 skip the download. Use `-mod=readonly` so Go leaves PHP's `vendor/` alone.
 
 ```sh
-gphp mod download --locked --no-dev --ignore-platform-req=ext-fileinfo --ignore-platform-req=ext-iconv
+gphp mod download --locked --no-dev
 go test -mod=readonly ./...
 go run -mod=readonly .
 ```

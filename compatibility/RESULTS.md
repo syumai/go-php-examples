@@ -49,7 +49,7 @@ Each row runs in a new process. See [the methodology](README.md) for scope and f
 | league/commonmark 2.11.5 | Render a Markdown heading | OK | OK |
 | erusev/parsedown 1.8.0 | Render Markdown emphasis | OK | OK |
 | league/csv 9.31.1 | Read a quoted CSV field | OK | OK |
-| league/flysystem 3.36.0 | In-memory read/write with extension-based MIME detection | OK | OK |
+| league/flysystem 3.36.0 | Read, write and detect PDF content with fileinfo | OK | OK |
 | league/uri 7.10.1 | Read the host of a URI | OK | OK |
 | ramsey/uuid 4.10.0 | Generate and parse a UUID | OK | OK |
 | brick/math 0.17.2 | Multiply large integers | OK | OK |
@@ -77,7 +77,7 @@ Each row runs in a new process. See [the methodology](README.md) for scope and f
 | symfony/translation v8.2.2 | Translate with an array loader | OK | OK |
 | symfony/uid v8.2.1 | Round-trip a UUID | OK | OK |
 | doctrine/inflector 2.1.1 | Pluralize a noun | OK | OK |
-| league/mime-type-detection 1.17.0 | Detect a MIME type from an extension | OK | OK |
+| league/mime-type-detection 1.17.0 | Detect a MIME type from a buffer | OK | OK |
 | symfony/http-foundation v8.2.2 | Parse a JSON request and negotiate languages | OK | OK |
 | symfony/event-dispatcher v8.2.1 | Respect priority and stop propagation | OK | OK |
 | symfony/mime v8.2.2 | Encode a Unicode email subject | OK | OK |

@@ -30,7 +30,7 @@ The test suite fetches the pinned application in a temporary checkout and
 builds gphp using Go Modules. `gphp mod download --locked` installs the
 locked dependencies with plugins and scripts disabled. No system PHP,
 Composer installation or database server is needed. The script skips
-the PHP upper bound, php-64bit, curl, zip, fileinfo and iconv checks
+the PHP upper bound, php-64bit and ext-curl checks
 for this test selection. Both gphp and the Go library should report
 224 tests, 514 assertions and one upstream skip.
 

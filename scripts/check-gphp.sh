@@ -59,9 +59,6 @@ for entry in $(git ls-files "*/public/index.php"); do
     echo "Checking $dir with gphp http run"
     git ls-files -z -- "$dir" | git checkout-index --stdin -z --prefix="$work/"
     cd "$work/$dir"
-    # Only examples requiring platform overrides need an explicit install.
-    flags=$(sed -n '/^## Run the Go integration/q; s/^gphp mod download //p' README.md)
-    if [ -n "$flags" ]; then gphp mod download $flags; fi
     check_server gphp http run -addr "$addr" public/index.php
     echo "Checking $dir with gphp http build"
     gphp http build -o "$work/standalone/app" public/index.php

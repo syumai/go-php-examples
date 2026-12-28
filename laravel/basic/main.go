@@ -16,7 +16,7 @@ func main() {
 	addr := flag.String("addr", "127.0.0.1:8080", "listen address")
 	flag.Parse()
 	if _, err := os.Stat("vendor/autoload.php"); err != nil {
-		log.Fatal("Run gphp mod download --locked --no-dev --ignore-platform-req=ext-fileinfo --ignore-platform-req=ext-iconv to install PHP dependencies.")
+		log.Fatal("Run gphp mod download --locked --no-dev to install PHP dependencies.")
 	}
 	cfg := php.Config{Root: "."}
 	server := http.Server{
