@@ -2,12 +2,14 @@
 
 Filter cycling routes with a PSR-7 JSON API.
 
-From this directory, install dependencies with Composer and run the Go server.
+Copy this directory, including `offline/`, and run the following commands
+here with Go 1.25+, a POSIX shell and tar. The launcher uses the bundled
+Go module proxy and extracts the locked production packages into `vendor/`
+on first use. PHP, Composer and network access are unnecessary.
 
 ```sh
-composer install --no-dev --no-scripts
-go test .
-go run .
+./local test
+./local
 ```
 
 In another terminal, try this request.
@@ -19,4 +21,9 @@ curl -H 'Content-Type: application/json' -d '{"minutes":30}' http://127.0.0.1:80
 Only Yoyogi Park fits. A negative budget returns HTTP 422.
 
 Go mounts this directory and runs [public/index.php](public/index.php) for each request.
-Use `go run . -addr 127.0.0.1:9090` to change the port.
+Use `./local -addr 127.0.0.1:9090` to change the port.
+
+
+The launcher uses `-mod=readonly` so Go leaves Composer's vendor directory
+alone. It preserves existing installations. To reset the PHP packages,
+move `vendor/` aside and run `./local` again.

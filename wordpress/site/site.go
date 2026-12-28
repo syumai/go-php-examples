@@ -13,6 +13,7 @@ import (
 	"net/url"
 	"os"
 	"path"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -25,6 +26,7 @@ import (
 var archive []byte
 
 type site struct {
+	root    string
 	files   fs.FS
 	db      *database
 	home    *url.URL
@@ -176,6 +178,13 @@ func (s *site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Busy", 503)
 		return
 	}
+	if s.root != "" {
+		req := r.Clone(ctx)
+		req.Host = s.home.Host
+		cfg := php.Config{Root: s.root, Env: []string{"WP_URL=" + s.home.String(), "WP_SECRET=" + s.secret, "WP_DATABASE=wordpress"}}
+		phphttp.Options{DocumentRoot: "wordpress", Timeout: timeout}.Handler(cfg, "wordpress/"+name).ServeHTTP(w, req)
+		return
+	}
 	image, err := s.image()
 	if err != nil {
 		log.Print(err)
@@ -229,4 +238,78 @@ func allowed(name string, install bool) bool {
 		return false
 	}
 	return path.Dir(name) == "wp-admin" && path.Ext(name) == ".php"
+}
+
+// Local initializes a private, persistent WordPress tree. Only the standalone
+// loopback listener uses it. The deployed handlers continue to require MySQL.
+func Local(root, home, secret string, plugin []byte) (http.Handler, error) {
+	u, err := url.Parse(home)
+	if err != nil || u.Scheme != "http" || u.Hostname() != "127.0.0.1" || len(secret) < 32 {
+		return nil, errors.New("invalid local configuration")
+	}
+	if _, err := os.Stat(root); errors.Is(err, os.ErrNotExist) {
+		stage, err := os.MkdirTemp(filepath.Dir(root), ".wp-setup-")
+		if err != nil {
+			return nil, err
+		}
+		defer os.RemoveAll(stage)
+		if err = unpackLocal(stage, plugin); err != nil {
+			return nil, err
+		}
+		if err = os.Rename(stage, root); err != nil {
+			return nil, err
+		}
+	} else if err != nil {
+		return nil, err
+	}
+	files := os.DirFS(filepath.Join(root, "wordpress"))
+	if _, err := fs.Stat(files, "wp-config.php"); err != nil {
+		return nil, err
+	}
+	s := &site{root: root, files: files, home: u, secret: secret, install: true, slots: make(chan struct{}, 1)}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Host != u.Host || strings.HasPrefix(r.URL.Path, "/wp-content/database/") {
+			http.NotFound(w, r)
+			return
+		}
+		s.ServeHTTP(w, r)
+	}), nil
+}
+
+func unpackLocal(root string, plugin []byte) error {
+	for _, bundle := range []struct {
+		data []byte
+		dir  string
+	}{{archive, root}, {plugin, filepath.Join(root, "wordpress/wp-content/plugins")}} {
+		z, err := zip.NewReader(bytes.NewReader(bundle.data), int64(len(bundle.data)))
+		if err != nil {
+			return err
+		}
+		if err = os.CopyFS(bundle.dir, z); err != nil {
+			return err
+		}
+	}
+	content := filepath.Join(root, "wordpress/wp-content")
+	drop, err := os.ReadFile(filepath.Join(content, "plugins/sqlite-database-integration/db.copy"))
+	if err != nil {
+		return err
+	}
+	if err = os.WriteFile(filepath.Join(content, "db.php"), drop, 0600); err != nil {
+		return err
+	}
+
+	// The plugin only needs the SQLite version for diagnostics. Query the
+	// bundled PDO driver because this PHP build has no separate SQLite3 class.
+	for _, file := range []string{"class-wp-sqlite-db.php", "class-wp-sqlite-translator.php"} {
+		path := filepath.Join(content, "plugins/sqlite-database-integration/wp-includes/sqlite", file)
+		src, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		src = bytes.ReplaceAll(src, []byte("SQLite3::version()['versionString']"), []byte("(new PDO('sqlite::memory:'))->getAttribute(PDO::ATTR_SERVER_VERSION)"))
+		if err = os.WriteFile(path, src, 0600); err != nil {
+			return err
+		}
+	}
+	return nil
 }

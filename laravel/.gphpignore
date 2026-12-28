@@ -6,3 +6,5 @@ storage/logs/*.log
 go.mod
 go.sum
 laravel-io
+offline
+local

@@ -1,0 +1,6 @@
+offline
+local
+bin
+go.mod
+go.sum
+*.go

@@ -1,10 +1,13 @@
 package main
 
 import (
+	"flag"
+	"log"
 	"net/http"
+	"os"
+	"time"
 
 	php "github.com/syumai/go-php"
-	"github.com/syumai/go-php-examples/internal/server"
 	"github.com/syumai/go-php/phphttp"
 )
 
@@ -13,5 +16,12 @@ func handler() http.Handler {
 }
 
 func main() {
-	server.Listen(handler())
+	addr := flag.String("addr", "127.0.0.1:8080", "listen address")
+	flag.Parse()
+	if _, err := os.Stat("vendor/autoload.php"); err != nil {
+		log.Fatal("Run ./local first to unpack PHP dependencies.")
+	}
+	s := http.Server{Addr: *addr, Handler: handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second}
+	log.Printf("Open http://%s/", *addr)
+	log.Fatal(s.ListenAndServe())
 }

@@ -26,7 +26,11 @@ try {
   const editor = page.frameLocator('iframe[name="editor-canvas"]')
   const heading = editor.locator('h1[contenteditable=true]')
   await heading.waitFor()
-  await page.keyboard.press('Escape')
+  // The first-run tour can appear after the editor frame is ready.
+  const welcome = page.locator('.components-modal__screen-overlay')
+  await page.addLocatorHandler(welcome, async () => {
+    await page.keyboard.press('Escape')
+  }, { times: 1 })
   await heading.click()
   await page.keyboard.insertText(title)
   await page.keyboard.press('Enter')

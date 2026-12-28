@@ -5,7 +5,30 @@ The official installer, login form, dashboard, block editor, REST API and
 Twenty Twenty-Five theme all run through [go-php](https://github.com/syumai/go-php).
 No local PHP installation is required.
 
-## Run locally
+## Run locally without a database service
+
+Copy this directory, including `offline/`. Use Go 1.26+ and a POSIX shell.
+The standalone server uses the bundled WordPress tree, go-php and SQLite.
+It requires no npm installation, MySQL, PHP CLI, credentials or downloads.
+
+```sh
+./local test
+./local
+```
+
+Open http://127.0.0.1:8080/wp-admin/install.php and create a local
+administrator account. Log in at http://127.0.0.1:8080/wp-admin/ and
+publish a post. The database and generated secret persist under `.local/`.
+Keep this directory private. Stop the server and move it aside to start
+fresh. Use `./local -port 8081` to change the port. Use the same port
+when returning to a site. This loopback example serializes PHP requests.
+
+The standalone path uses [SQLite Database Integration 2.1.16](https://downloads.wordpress.org/plugin/sqlite-database-integration.2.1.16.zip)
+(GPL-2.0-or-later, license included in cmd/local/sqlite-plugin.zip).
+The setup adapts two version checks to PDO SQLite. The upstream archive
+has SHA-256 `ccc69cada05983e6c2dac8c0962b548c437b4c96c00ea41b0e130fc128671391`.
+
+## Optional Next.js and MySQL configuration
 
 Use Go 1.26 or newer, Node.js 22 or newer, and a dedicated empty MySQL or
 MariaDB database. Give the database user permission to create and modify

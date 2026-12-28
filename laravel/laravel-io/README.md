@@ -18,7 +18,22 @@ includes intl, GMP, PDO SQLite, OpenSSL and GD with FreeType. The example uses n
 Times are from one run on macOS arm64 with Go 1.27.5 and cgo disabled.
 These times exclude dependency installation and compilation and are not isolated benchmarks.
 
-## Reproduce
+## Run offline
+
+Use Go 1.25+, a POSIX shell and tar. Run from this directory. The bundled
+application and its locked test dependencies are extracted into a fresh
+temporary tree for each runtime. The PHP CLI reference run is optional.
+
+```sh
+./local
+```
+
+Both gphp and the Go library should report 224 tests, 514 assertions
+and one upstream skip. No Git checkout, Composer or database server is
+required. The fixture excludes proprietary livewire/flux. See
+[offline/README.md](offline/README.md) for the exact scope and licenses.
+
+## Optional comparison with native PHP
 
 Use Go 1.25+, Git, Composer 2 and PHP CLI with GD (FreeType), PDO SQLite, OpenSSL and the
 extensions required by the app's lockfile. Run from this directory on a

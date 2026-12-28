@@ -1,0 +1,3 @@
+**/offline/GO-PHP-NOTICES.txt linguist-generated=true -diff
+**/offline/proxy/** linguist-vendored=true
+**/offline/*.tar.gz linguist-vendored=true
