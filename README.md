@@ -12,7 +12,7 @@ or global Composer command is required for the local examples.
 Install gphp once with Go 1.25+ if needed.
 
 ```sh
-go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261228132527-fc493a49dd5b
+go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261228150523-ab0d64f4261f
 ```
 
 With gphp on your PATH, run a PHP application directly. From `commonmark/` run
@@ -32,6 +32,9 @@ test and run the Go integration. In `symfony/` run
 
 Open http://127.0.0.1:8080/bay. The launcher uses Go Modules to build
 the pinned gphp and installs the packages in composer.lock on first use.
+The locked installer fetches two pinned Composer runtime classes and
+their license, without downloading or running the Composer PHAR.
+Move any vendor/ created by an older installer aside before reinstalling.
 See each README for any platform checks skipped by the example.
 Laravel.io also needs Git. WordPress downloads verified upstream archives
 with curl, shasum and tar and uses SQLite locally. Native PHP comparisons,

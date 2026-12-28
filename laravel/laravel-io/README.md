@@ -6,7 +6,7 @@ runs through the Go library, gphp and native PHP CLI. Each process uses a
 new SQLite database in memory. PHP handles session cookie encryption through
 its OpenSSL extension in all three runs.
 
-The [published interpreter](https://github.com/syumai/go-php/commit/fc493a49dd5b93bca6bebac43e0dd477a1530210)
+The [published interpreter](https://github.com/syumai/go-php/commit/ab0d64f4261f4bf03671b80c2cca0b5fab21aa2d)
 includes intl, GMP, PDO SQLite, OpenSSL and GD with FreeType. The example uses no PHP function replacements.
 
 | Runtime | Passed | Assertions | Errors | Skips | PHPUnit time |

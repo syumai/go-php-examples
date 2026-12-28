@@ -6,7 +6,7 @@ toolchain go1.27.5
 
 require (
 	github.com/go-sql-driver/mysql v1.11.0
-	github.com/syumai/go-php v0.0.0-20261228132527-fc493a49dd5b
+	github.com/syumai/go-php v0.0.0-20261228150523-ab0d64f4261f
 )
 
 require filippo.io/edwards25519 v1.2.0 // indirect
