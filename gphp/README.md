@@ -23,8 +23,8 @@ gphp http run public/index.php
 Open http://localhost:8080/?name=Ada to see the greeting.
 The entry point loads src/greeting.php with a relative include.
 
-To use the pinned version with a POSIX shell, replace `gphp` with `./local`.
-The launcher uses `go tool gphp` with the version in go.mod.
+To run the pinned CLI without installing it globally, use `go tool gphp`
+from this directory, for example `go tool gphp test`.
 
 To build an HTTP server, stop the development server and run
 

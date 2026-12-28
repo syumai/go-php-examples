@@ -7,21 +7,21 @@ No local PHP installation is required.
 
 ## Run locally without a database service
 
-Use Go 1.26+, a POSIX shell, curl, tar and shasum. The launcher downloads
+Use Go 1.26+, Make, a POSIX shell, curl, tar and shasum. The setup step downloads
 the pinned WordPress and SQLite plugin releases and verifies their SHA-256
 digests on first use. Go Modules fetches go-php. No local MySQL server,
 npm installation, PHP CLI or database credentials are required.
 
 ```sh
-./local test
-./local
+make test
+make run
 ```
 
 Open http://127.0.0.1:8080/wp-admin/install.php and create a local
 administrator account. Log in at http://127.0.0.1:8080/wp-admin/ and
 publish a post. The database and generated secret persist under `.local/`.
 Keep this directory private. Stop the server and move it aside to start
-fresh. Use `./local -port 8081` to change the port. Use the same port
+fresh. Use `make run PORT=8081` to change the port. Use the same port
 when returning to a site. This loopback example serializes PHP requests.
 
 The standalone path uses [SQLite Database Integration 2.1.16](https://downloads.wordpress.org/plugin/sqlite-database-integration.2.1.16.zip)

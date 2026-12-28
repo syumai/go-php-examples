@@ -19,7 +19,7 @@ func main() {
 	addr := flag.String("addr", "127.0.0.1:8080", "listen address")
 	flag.Parse()
 	if _, err := os.Stat("vendor/autoload.php"); err != nil {
-		log.Fatal("Run ./local first to unpack PHP dependencies.")
+		log.Fatal("Run gphp mod download --locked --no-dev --ignore-platform-req=ext-fileinfo --ignore-platform-req=ext-iconv --ignore-platform-req=ext-zip to install PHP dependencies.")
 	}
 	s := http.Server{Addr: *addr, Handler: handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second}
 	log.Printf("Open http://%s/", *addr)

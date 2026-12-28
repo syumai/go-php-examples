@@ -61,7 +61,7 @@ for entry in */public/index.php; do
     if [ "$dir" = laravel ]; then rm -rf "$work/laravel/laravel-io"; fi
     cd "$work/$dir"
     # Only examples requiring platform overrides need an explicit install.
-    flags=$(sed -n 's/^gphp mod download //p' README.md)
+    flags=$(sed -n '/^## Run the Go integration/q; s/^gphp mod download //p' README.md)
     if [ -n "$flags" ]; then gphp mod download $flags; fi
     check_server gphp http run -addr "$addr" public/index.php
     echo "Checking $dir with gphp http build"

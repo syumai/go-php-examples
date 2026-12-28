@@ -2,8 +2,7 @@
 
 Runnable applications using [go-php](https://github.com/syumai/go-php).
 Start with [Laravel](laravel) for a front controller, or [gphp](gphp) to run a PHP script.
-Each example is a standalone directory with its own launcher and Go
-module. Copy just that directory and follow its README. The first run
+Each example is a standalone directory with its own Go module. Copy just that directory and follow its README. The first run
 downloads dependencies. No sibling checkout, system PHP installation
 or global Composer command is required for the local examples.
 
@@ -36,37 +35,37 @@ gphp http build -o ../commonmark-server public/index.php
 
 All 11 examples with a public/index.php support both commands. Dompdf,
 Laravel, PhpSpreadsheet and Symfony require the explicit install flags in
-their READMEs before the first run. For the pinned CLI without a global
-installation, use `./local gphp http run public/index.php` in the framework
-and library examples or `./local http run public/index.php` in gphp/.
+their READMEs before the first run.
+In gphp/ you can also run `go tool gphp test` with the version in go.mod.
 WordPress uses its own Go routing and database integration. Embed uses a Go
 callback, and Laravel.io runs upstream tests in a temporary checkout.
 
 ## Go integration
 
-Use Go 1.25+ (1.26+ for WordPress) and a POSIX shell to
-test and run the Go integration. In `symfony/` run
+To run the custom Go handler in `symfony/`, install the PHP packages first.
+Use `-mod=readonly` to keep Go from treating PHP's `vendor/` as Go modules.
 
 ```sh
-./local test
-./local
+gphp mod download --locked --no-dev --ignore-platform-req=ext-iconv
+go test -mod=readonly ./...
+go run -mod=readonly .
 ```
 
-Open http://127.0.0.1:8080/bay. The launcher uses Go Modules to build
-the pinned gphp and installs the packages in composer.lock on first use.
+Open http://127.0.0.1:8080/bay.
 The locked installer fetches two pinned Composer runtime classes and
 their license, without downloading or running the Composer PHAR.
 Move any vendor/ created by an older installer aside before reinstalling.
 See each README for any platform checks skipped by the example.
-Laravel.io also needs Git. WordPress downloads verified upstream archives
+Laravel.io and WordPress use Make for setup and testing. Laravel.io needs
+Git. WordPress requires Go 1.26+ and downloads verified upstream archives
 with curl, shasum and tar and uses SQLite locally. Native PHP comparisons,
 Next.js builds and Vercel deployment have separate prerequisites.
 
 ## Verification
 
-Both scripts use isolated directories copied from the Git index.
+Install gphp first. Both scripts use isolated directories copied from the Git index.
 
-- `./scripts/check-standalone.sh` runs all 14 examples with their pinned Go modules.
+- `./scripts/check-standalone.sh` runs all 14 examples using gphp and Go.
 - `./scripts/check-gphp.sh` exercises the installed gphp with curl, first
   against the development server and then against an executable after
   removing the example copy. Set PORT to override port 18374.

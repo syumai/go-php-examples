@@ -20,13 +20,13 @@ The standalone checks ran concurrently. Times exclude dependency installation an
 
 ## Run the integration suite
 
-Use Go 1.25+, Git and a POSIX shell. Run from this directory.
+Use Go 1.25+, Git, Make and a POSIX shell. Run from this directory.
 
 ```sh
-./local
+make test
 ```
 
-The launcher fetches the pinned application in a temporary checkout and
+The test suite fetches the pinned application in a temporary checkout and
 builds gphp using Go Modules. `gphp mod download --locked` installs the
 locked dependencies with plugins and scripts disabled. No system PHP,
 Composer installation or database server is needed. The script skips
@@ -41,7 +41,7 @@ extensions required by the app. Use a machine where you trust the
 upstream code.
 
 ```sh
-./check.sh
+make compare
 ```
 
 The script checks out a pinned revision into a temporary directory and

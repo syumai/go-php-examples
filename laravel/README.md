@@ -18,10 +18,6 @@ gphp http run -addr 127.0.0.1:8080 public/index.php
 This example skips install checks for `ext-fileinfo`, `ext-iconv`. The sample
 uses only features supported by the embedded interpreter.
 
-To use the version pinned in go.mod without a global install, run
-`./local gphp http run -addr 127.0.0.1:8080 public/index.php` in a POSIX shell.
-The launcher installs the locked dependencies on first use.
-
 Open http://127.0.0.1:8080/ or try these requests.
 
 ```sh
@@ -49,7 +45,7 @@ gphp licenses -binary bin/walks > bin/THIRD-PARTY-NOTICES.txt
 ```
 
 Only the executable is needed on the target machine. Run
-`./local check` to build and test from a temporary directory. Use
+`./check-binary.sh` to build and test from a temporary directory. Use
 a clean checkout without secrets for packaging. The compatibility tests use additional development packages.
 
 ## Review before distribution
@@ -74,13 +70,11 @@ license does not resolve that warning.
 
 ## Run the Go integration
 
-Use a POSIX shell to test and start the custom Go handler.
+Stop any running server first. If gphp has already installed the packages,
+skip the download. Use `-mod=readonly` so Go leaves PHP's `vendor/` alone.
 
 ```sh
-./local test
-./local
+gphp mod download --locked --no-dev --ignore-platform-req=ext-fileinfo --ignore-platform-req=ext-iconv
+go test -mod=readonly ./...
+go run -mod=readonly .
 ```
-
-The launcher uses `-mod=readonly` so Go leaves Composer's vendor directory
-alone. It preserves existing installations. To reset the PHP packages,
-move `vendor/` aside and run `./local` again.

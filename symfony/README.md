@@ -15,10 +15,6 @@ gphp http run -addr 127.0.0.1:8080 public/index.php
 This example skips install checks for `ext-iconv`. The sample
 uses only features supported by the embedded interpreter.
 
-To use the version pinned in go.mod without a global install, run
-`./local gphp http run -addr 127.0.0.1:8080 public/index.php` in a POSIX shell.
-The launcher installs the locked dependencies on first use.
-
 In another terminal, try this request.
 
 ```sh
@@ -39,16 +35,11 @@ gphp http build -o ../symfony-server public/index.php
 
 ## Run the Go integration
 
-Use a POSIX shell to test and start the custom Go handler.
+Stop any running server first. If gphp has already installed the packages,
+skip the download. Use `-mod=readonly` so Go leaves PHP's `vendor/` alone.
 
 ```sh
-./local test
-./local
+gphp mod download --locked --no-dev --ignore-platform-req=ext-iconv
+go test -mod=readonly ./...
+go run -mod=readonly .
 ```
-
-Go mounts this directory and runs [public/index.php](public/index.php) for each request.
-Use `./local -addr 127.0.0.1:9090` to change the port.
-
-The launcher uses `-mod=readonly` so Go leaves Composer's vendor directory
-alone. It preserves existing installations. To reset the PHP packages,
-move `vendor/` aside and run `./local` again.
