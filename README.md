@@ -46,7 +46,7 @@ separate instructions.
 
 ## Compatibility
 
-The [test report](compatibility/RESULTS.md) compares 9,968 upstream tests,
+The [test report](compatibility/RESULTS.md) compares 10,198 upstream tests,
 55 library operations and 11 CLI commands with native PHP.
 
 The framework examples use different PHP extension subsets. See each README for

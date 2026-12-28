@@ -8,12 +8,12 @@ Each row runs in a new process. See [the methodology](README.md) for scope and f
 | --- | --- | --- | --- |
 | laravel/framework v13.49.0 | 17 files on PHPUnit 13.5.6 | Tests: 1775, Assertions: 8050, PHPUnit Deprecations: 1. | Tests: 1775, Assertions: 8050, PHPUnit Deprecations: 1. |
 | symfony/routing v8.2.2 | 8 files on PHPUnit 13.5.6 | Tests: 596, Assertions: 1261, PHPUnit Deprecations: 1. | Tests: 596, Assertions: 1261, PHPUnit Deprecations: 1. |
-| symfony/http-foundation v8.2.2 | 19 files on PHPUnit 13.5.6 | Tests: 1502, Assertions: 3043, PHPUnit Deprecations: 1, Skipped: 1. | Tests: 1502, Assertions: 3037, PHPUnit Deprecations: 1, Skipped: 2. |
+| symfony/http-foundation v8.2.2 | 19 files on PHPUnit 13.5.6 | Tests: 1502, Assertions: 3043, PHPUnit Deprecations: 1, Skipped: 1. | Tests: 1502, Assertions: 3043, PHPUnit Deprecations: 1, Skipped: 1. |
 | symfony/http-kernel v8.2.2 | 5 files on PHPUnit 13.5.6 | Tests: 126, Assertions: 212, PHPUnit Deprecations: 1. | Tests: 126, Assertions: 212, PHPUnit Deprecations: 1. |
 | symfony/console v8.2.2 | 5 files on PHPUnit 13.5.6 | Tests: 259, Assertions: 572, PHPUnit Deprecations: 1, Skipped: 1. | Tests: 259, Assertions: 572, PHPUnit Deprecations: 1, Skipped: 1. |
 | slim/slim 4.16.3 | 5 files on PHPUnit 13.5.6 | Tests: 197, Assertions: 327, PHPUnit Deprecations: 1. | Tests: 197, Assertions: 327, PHPUnit Deprecations: 1. |
 | slim/psr7 1.9.0 | 11 files on PHPUnit 13.5.6 | Tests: 353, Assertions: 534, PHPUnit Deprecations: 1, PHPUnit Notices: 2. | Tests: 353, Assertions: 534, PHPUnit Deprecations: 1, PHPUnit Notices: 2. |
-| symfony/validator v8.2.2 | 20 files on PHPUnit 13.5.6 | Tests: 2901, Assertions: 4871, PHPUnit Deprecations: 1. | Tests: 2901, Assertions: 4870, PHPUnit Deprecations: 1, Skipped: 1. |
+| symfony/validator v8.2.2 | 25 files on PHPUnit 13.5.6 | Tests: 3131, Assertions: 5240, PHPUnit Deprecations: 1, Skipped: 1. | Tests: 3131, Assertions: 5240, PHPUnit Deprecations: 1, Skipped: 1. |
 | doctrine/collections 3.1.1 | 8 files on PHPUnit 13.5.6 | Tests: 236, Assertions: 539, PHPUnit Deprecations: 1. | Tests: 236, Assertions: 539, PHPUnit Deprecations: 1. |
 | guzzlehttp/psr7 2.13.9 | 25 files on PHPUnit 9.6.39 | Tests: 1281, Assertions: 2783, Skipped: 4. | Tests: 1281, Assertions: 2783, Skipped: 4. |
 | php-di/php-di 7.1.2 | 5 files on PHPUnit 11.5.58 | Tests: 31, Assertions: 59, Skipped: 3. | Tests: 31, Assertions: 59, Skipped: 3. |

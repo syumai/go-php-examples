@@ -54,8 +54,6 @@ def compare(directory, package, label, args, expected, *, suite=False):
     for guest in [False, True]:
         engine = "gphp" if guest else "php"
         cmd = [gphp, "run", "-root", ".", "-timeout", "120s"] if guest else ["php"]
-        if guest and package == "laravel/framework" and suite:
-            cmd.append("-collation")
         env = os.environ.copy()
         if guest and package == "phpstan/phpstan":
             env["USE_ZEND_ALLOC"] = "0"

@@ -9,6 +9,10 @@ cleanup() {
 }
 trap cleanup EXIT
 gphp http build -o "$work/walks" public/index.php
+gphp licenses -binary "$work/walks" >"$work/notices.txt"
+grep -Fq 'Composer "laravel/framework"' "$work/notices.txt"
+grep -Fq '===== LICENSE.gmp =====' "$work/notices.txt"
+grep -Fq '===== LICENSE.icu =====' "$work/notices.txt"
 cd "$work"
 addr=127.0.0.1:${PORT:-18373}
 ./walks -addr "$addr" >server.log 2>&1 &

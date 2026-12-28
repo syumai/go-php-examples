@@ -17,11 +17,11 @@
   },
   "symfony/http-foundation": {
     "tests": 1502,
-    "assertions": 3037,
-    "skipped": 2,
+    "assertions": 3043,
+    "skipped": 1,
     "risky": 0,
-    "assertion_gap": 6,
-    "skip_gap": 1
+    "assertion_gap": 0,
+    "skip_gap": 0
   },
   "symfony/http-kernel": {
     "tests": 126,
@@ -56,12 +56,12 @@
     "skip_gap": 0
   },
   "symfony/validator": {
-    "tests": 2901,
-    "assertions": 4870,
+    "tests": 3131,
+    "assertions": 5240,
     "skipped": 1,
     "risky": 0,
-    "assertion_gap": 1,
-    "skip_gap": 1
+    "assertion_gap": 0,
+    "skip_gap": 0
   },
   "doctrine/collections": {
     "tests": 236,

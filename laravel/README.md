@@ -36,11 +36,12 @@ on localhost. Laravel needs write access to bootstrap/cache and storage.
 ## Build a standalone server
 
 ```sh
-go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261227115547-ecf7a9933c44
+go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261228003543-eb4ed3d504e3
 export PATH="$(go env GOPATH)/bin:$PATH"
 gphp run artisan route:list --json
 mkdir -p ../bin
 gphp http build -o ../bin/walks public/index.php
+gphp licenses -binary ../bin/walks > ../bin/THIRD-PARTY-NOTICES.txt
 ../bin/walks -addr 127.0.0.1:8080
 ```
 
@@ -48,6 +49,22 @@ Only the executable is needed on the target machine. Run
 `./check-binary.sh` to build and test from a temporary directory. Use
 a clean checkout without secrets and install production dependencies before
 packaging. The compatibility tests use additional development packages.
+
+## Review before distribution
+
+Generate the notice report from the exact executable you ship. Review
+`REVIEW` lines, application rights, data and other assets. The license
+for the interpreter's own code does not cover your application or Composer
+packages. Provide the sources and relinking material described in the
+[go-php distribution guide](https://github.com/syumai/go-php/blob/main/DISTRIBUTION.md).
+Use `gphp licenses -strict -binary ../bin/walks` to fail on unresolved
+metadata. Keep generated reports outside the packaged directory.
+
+With this lockfile, the production build reports 75 Composer packages.
+The development build reports 79 and flags missing license files for
+orchestra/sidekick and orchestra/testbench-core. Both reports flag the
+missing application license at the project root. The interpreter's MIT
+license does not resolve that warning.
 
 ## Upstream application tests
 
