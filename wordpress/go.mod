@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	github.com/go-sql-driver/mysql v1.11.0
-	github.com/syumai/go-php v0.0.0-20261228173400-ca008e0cd5c2
+	github.com/syumai/go-php v0.0.0-20261228235301-325d89769919
 )
 
 require (

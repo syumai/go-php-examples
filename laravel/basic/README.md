@@ -11,7 +11,7 @@ application through [phphttp.Handler](https://pkg.go.dev/github.com/syumai/go-ph
 From this directory, use Go 1.27.5+ to install the CLI once. No system PHP or Composer is required.
 
 ```sh
-go install github.com/syumai/go-php/cmd/gphp@latest
+go install -mod=readonly github.com/syumai/go-php/cmd/gphp
 gphp http run -addr 127.0.0.1:8080 public/index.php
 ```
 

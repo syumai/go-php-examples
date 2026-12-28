@@ -11,11 +11,10 @@ or global Composer command is required for the local examples.
 Install gphp once with Go 1.27.5+ if needed.
 
 ```sh
-go install github.com/syumai/go-php/cmd/gphp@latest
+go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261228235301-325d89769919
 ```
 
-To reproduce the tested version, replace `@latest` with
-`@v0.0.0-20261228173400-ca008e0cd5c2`. This revision uses
+The examples pin the same CLI version in each go.mod. The default runtime is
 [phpwasm2go v0.2.0](https://github.com/syumai/phpwasm2go/tree/v0.2.0).
 
 When `vendor/` is missing, gphp installs packages from the lock file on first use.
@@ -55,7 +54,7 @@ The locked installer fetches two pinned Composer runtime classes and
 their license, without downloading or running the Composer PHAR.
 Move any vendor/ created by an older installer aside before reinstalling.
 Laravel.io documents its remaining platform exceptions.
-Laravel.io and WordPress use Make for setup and testing. Laravel.io needs
+Extensions, Laravel.io and WordPress use Make for setup and testing. Laravel.io needs
 Git. WordPress requires Go 1.27.5+ and downloads verified upstream archives
 with curl, shasum and tar and uses SQLite locally. Native PHP comparisons,
 Next.js builds and Vercel deployment have separate prerequisites.
@@ -64,7 +63,9 @@ Next.js builds and Vercel deployment have separate prerequisites.
 
 Install gphp first. Both scripts use isolated directories copied from the Git index.
 
-- `./scripts/check-standalone.sh` runs all 14 examples using gphp and Go.
+- `./scripts/check-standalone.sh` runs all 15 examples using gphp and Go.
+  Set `CHECK_NATIVE=1` to include native builds with a host C toolchain.
+  See [Extensions](extensions) for Linux dependencies.
 - `./scripts/check-gphp.sh` exercises the installed gphp with curl, first
   against the development server and then against an executable after
   removing the example copy. Set PORT to override port 18374.
@@ -93,6 +94,7 @@ The compatibility directory compares upstream projects with native PHP.
 | Example | What it demonstrates |
 | --- | --- |
 | [gphp](gphp) | Run, test, build and serve a multi-file PHP script with the CLI. |
+| [Extensions](extensions) | Pack an itinerary with guest extensions and optionally combine PECL and PIE packages using native link and load modes. |
 | [Embed](embed) | Package a PHP receipt generator with a Go callback in one executable. |
 
 ## Compatibility

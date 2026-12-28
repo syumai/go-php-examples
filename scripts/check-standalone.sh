@@ -23,6 +23,9 @@ for file in $(git ls-files "*/go.mod"); do
                 ./bin/greeting.test
                 gphp build -o bin/hello public/index.php
                 test "$(./bin/hello Ada)" = "Hello, Ada!" ;;
+            extensions)
+                make test
+                if [ "${CHECK_NATIVE:-0}" = 1 ]; then make test-native; fi ;;
             embed)
                 go test -count=1 ./...
                 go build -o bin/receipt .

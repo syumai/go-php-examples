@@ -3,7 +3,7 @@
 Install gphp with Go 1.27.5+ and run these commands from this directory.
 
 ```sh
-go install github.com/syumai/go-php/cmd/gphp@latest
+go install -mod=readonly github.com/syumai/go-php/cmd/gphp
 mkdir -p bin
 gphp run public/index.php Ada
 gphp test
