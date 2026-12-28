@@ -10,10 +10,9 @@ import tempfile
 from pathlib import Path
 
 from metrics import Summary, regressions
-from suites import arguments, root, runners, suites
+from suites import arguments, laravel, root, runners, suites
 
 tools = root / "tools"
-laravel = root.parent / "laravel"
 logs = root / "logs"
 logs.mkdir(exist_ok=True)
 gphp = shutil.which(os.environ.get("GPHP", "gphp"))

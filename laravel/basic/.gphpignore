@@ -5,5 +5,3 @@ storage/logs/*.log
 *.go
 go.mod
 go.sum
-laravel-io
-local

@@ -6,11 +6,11 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from suites import root, suites
+from suites import laravel, root, suites
 
 dest = root / "upstream"
 dest.mkdir(exist_ok=True)
-for directory in [root.parent / "laravel", root]:
+for directory in [laravel, root]:
     names = [
         name for name in suites if (name == "laravel/framework") == (directory != root)
     ]

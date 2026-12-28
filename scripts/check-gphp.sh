@@ -41,7 +41,7 @@ check_server() {
         gphp) request "$url/?name=Ada"; match='Hello, Ada!' ;;
         graphql-php) request -H 'Content-Type: application/json' -d '{"query":"{ ride(id: \"bay\") { name } }"}' "$url/"; match='Tokyo Bay' ;;
         intervention-image) request "$url/"; match='PNG' ;;
-        laravel) request "$url/api/walks/kanda"; match='"name":"Kanda"' ;;
+        laravel/basic) request "$url/api/walks/kanda"; match='"name":"Kanda"' ;;
         league-csv) request "$url/"; match='"River": 20' ;;
         phpspreadsheet) request "$url/"; match='xl/workbook.xml' ;;
         slim) request -H 'Content-Type: application/json' -d '{"minutes":30}' "$url/plan"; match='Yoyogi Park' ;;
@@ -54,11 +54,10 @@ check_server() {
 gphp version
 root=$PWD
 mkdir "$work/standalone"
-for entry in */public/index.php; do
-    dir=${entry%%/*}
+for entry in $(git ls-files "*/public/index.php"); do
+    dir=${entry%/public/index.php}
     echo "Checking $dir with gphp http run"
     git ls-files -z -- "$dir" | git checkout-index --stdin -z --prefix="$work/"
-    if [ "$dir" = laravel ]; then rm -rf "$work/laravel/laravel-io"; fi
     cd "$work/$dir"
     # Only examples requiring platform overrides need an explicit install.
     flags=$(sed -n '/^## Run the Go integration/q; s/^gphp mod download //p' README.md)

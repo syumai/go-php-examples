@@ -1,4 +1,4 @@
-module github.com/syumai/go-php-examples/laravel
+module github.com/syumai/go-php-examples/laravel/basic
 
 go 1.27.5
 

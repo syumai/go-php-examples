@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
+laravel = root.parent / "laravel" / "basic"
 suites = {
     "laravel/framework": "Hashing/Hasher Config/Repository Container/Container Container/ContainerCall Routing/RouteUri Routing/RouteAction Routing/RouteCollection Support/SupportArr Support/SupportCollection Support/SupportHtmlString Encryption/Encrypter Database/DatabaseSQLiteBuilder Database/DatabaseSQLiteProcessor Database/DatabaseSQLiteQueryGrammar Database/DatabaseSQLiteSchemaGrammar Database/DatabaseQueryBuilder Database/DatabaseConnection",
     "symfony/routing": "Route RouteCollection RouteCompiler RequestContext Matcher/UrlMatcher Generator/UrlGenerator CompiledRoute Router",
@@ -20,7 +21,7 @@ suites = {
 
 
 def arguments(name):
-    base = root.parent / "laravel" if name == "laravel/framework" else root
+    base = laravel if name == "laravel/framework" else root
     package = next(
         p
         for p in json.loads((base / "composer.lock").read_text())["packages"]

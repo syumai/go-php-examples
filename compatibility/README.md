@@ -26,7 +26,7 @@ gphp mod download --locked --ignore-platform-req=ext-iconv --ignore-platform-req
 (cd tools && gphp mod download --locked --ignore-platform-req=ext-iconv)
 (cd phpunit9 && gphp mod download --locked)
 (cd phpunit11 && gphp mod download --locked)
-(cd ../laravel && gphp mod download --locked --ignore-platform-req=ext-iconv --ignore-platform-req=ext-fileinfo)
+(cd ../laravel/basic && gphp mod download --locked --ignore-platform-req=ext-iconv --ignore-platform-req=ext-fileinfo)
 python3 fetch.py
 python3 -m unittest test_metrics
 python3 run.py
@@ -34,7 +34,7 @@ python3 run.py
 
 Both runtimes use the same vendor trees. The selected cases avoid the unsupported extension paths listed in the install commands.
 The Laravel tests need dev dependencies including Testbench. Install with
-`--no-dev` again before packaging the [Laravel example](../laravel).
+`--no-dev` again before packaging the [Laravel example](../laravel/basic).
 Set `GPHP` to an executable path to check a local build. Raw output stays
 under the ignored logs directory. The runner regenerates RESULTS.md and
 exits nonzero on an unexpected failure or if the two test counts differ.

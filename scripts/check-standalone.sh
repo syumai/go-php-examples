@@ -6,15 +6,11 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export GOWORK=off
 gphp version
-for file in */go.mod laravel/laravel-io/go.mod; do
+for file in $(git ls-files "*/go.mod"); do
     dir=${file%/go.mod}
     echo "Checking $dir"
     git ls-files -z -- "$dir" | git checkout-index --stdin -z --prefix="$work/copy/"
     mv "$work/copy/$dir" "$work/example"
-    if [ "$dir" = laravel ]; then
-        # The application must also work without its separate test project.
-        rm -rf "$work/example/laravel-io"
-    fi
     (
         cd "$work/example"
         case "$dir" in

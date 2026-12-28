@@ -1,7 +1,7 @@
 # go-php examples
 
 Runnable applications using [go-php](https://github.com/syumai/go-php).
-Start with [Laravel](laravel) for a front controller, or [gphp](gphp) to run a PHP script.
+Start with [Laravel](laravel/basic) for a front controller, or [gphp](gphp) to run a PHP script.
 Each example is a standalone directory with its own Go module. Copy just that directory and follow its README. The first run
 downloads dependencies. No sibling checkout, system PHP installation
 or global Composer command is required for the local examples.
@@ -76,7 +76,7 @@ The compatibility directory compares upstream projects with native PHP.
 
 | Example | What it demonstrates |
 | --- | --- |
-| [Laravel](laravel) | A Go HTTP server running Laravel routes, Blade, form validation and JSON responses |
+| [Laravel](laravel/basic) | A Go HTTP server running Laravel routes, Blade, form validation and JSON responses |
 | [Laravel.io](laravel/laravel-io) | Run 224 upstream Pest tests (one upstream skip) using FreeType, PDO SQLite and OpenSSL with gphp, go-php and PHP CLI |
 | [Next.js + WordPress](wordpress) | Standalone WordPress with SQLite and optional Next.js, MySQL and Vercel deployment |
 | [Symfony + Twig](symfony) | Match a route with Symfony Routing, read the request with HttpFoundation and render a Twig view. |

@@ -20,7 +20,7 @@ foreach (array_slice($GLOBALS["argv"], 1) as $arg) {
         continue;
     }
     [, $directory, $package] = $match;
-    $loader = require ($package === 'laravel/framework' ? __DIR__.'/../laravel' : __DIR__).'/vendor/autoload.php';
+    $loader = require ($package === 'laravel/framework' ? __DIR__.'/../laravel/basic' : __DIR__).'/vendor/autoload.php';
     $prefix = $namespaces[$package].'\\';
     $loader->addPsr4($prefix, dirname(__DIR__).'/'.$directory.($package === 'monolog/monolog' ? '/Monolog' : ''));
     if (str_starts_with($package, 'slim/') || $package === 'monolog/monolog') {
