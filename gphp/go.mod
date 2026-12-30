@@ -3,8 +3,8 @@ module github.com/syumai/go-php-examples/gphp
 go 1.27.5
 
 require (
-	github.com/syumai/go-php v0.0.0-20261228235301-325d89769919 // indirect
-	github.com/syumai/phpwasm2go v0.2.0 // indirect
+	github.com/syumai/go-php v0.1.0 // indirect
+	github.com/syumai/phpwasm2go v0.3.1 // indirect
 )
 
 tool github.com/syumai/go-php/cmd/gphp

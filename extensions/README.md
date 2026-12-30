@@ -2,7 +2,7 @@
 
 Copy this directory and run the commands here with Go 1.27.5 or later.
 `go tool gphp` uses the version pinned in go.mod. The first build downloads
-the [SDK runtime](https://github.com/syumai/phpwasm2go/tree/v0.2.1-sdk.1).
+the [SDK runtime](https://github.com/syumai/phpwasm2go/tree/v0.2.1-sdk.2).
 No system PHP, Composer or C compiler is needed for the first example.
 
 ## Guest extensions

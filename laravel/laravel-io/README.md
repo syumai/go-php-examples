@@ -6,16 +6,16 @@ runs through the Go library, gphp and native PHP CLI. Each process uses a
 new SQLite database in memory. PHP handles session cookie encryption through
 its OpenSSL extension in all three runs.
 
-The [published interpreter](https://github.com/syumai/go-php/commit/325d89769919779a3248cf636b3dba0268d714d8)
+The [published interpreter](https://github.com/syumai/go-php/releases/tag/v0.1.0)
 includes iconv, fileinfo, ZIP, intl, GMP, PDO SQLite, OpenSSL and GD with FreeType. The example uses no PHP function replacements.
 
 | Runtime | Passed | Assertions | Errors | Skips | PHPUnit time |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| go-php | 223 | 514 | 0 | 1 | 17.173 s |
-| gphp | 223 | 514 | 0 | 1 | 17.985 s |
-| PHP CLI | 223 | 514 | 0 | 1 | 5.569 s |
+| go-php | 223 | 514 | 0 | 1 | 17.557 s |
+| gphp | 223 | 514 | 0 | 1 | 20.431 s |
+| PHP CLI | 223 | 514 | 0 | 1 | 5.708 s |
 
-Times are from one run on macOS arm64 with Go 1.27.5 and cgo disabled.
+Times are from one run of `make compare` on macOS arm64 with Go 1.27.5 and go-php v0.1.0.
 The standalone checks ran concurrently. Times exclude dependency installation and compilation.
 
 ## Run the integration suite

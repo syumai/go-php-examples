@@ -11,11 +11,11 @@ or global Composer command is required for the local examples.
 Install gphp once with Go 1.27.5+ if needed.
 
 ```sh
-go install github.com/syumai/go-php/cmd/gphp@v0.0.0-20261228235301-325d89769919
+go install github.com/syumai/go-php/cmd/gphp@v0.1.0
 ```
 
-The examples pin the same CLI version in each go.mod. The default runtime is
-[phpwasm2go v0.2.0](https://github.com/syumai/phpwasm2go/tree/v0.2.0).
+Each example pins [go-php v0.1.0](https://github.com/syumai/go-php/releases/tag/v0.1.0) in its own go.mod. The default runtime is
+[phpwasm2go v0.3.1](https://github.com/syumai/phpwasm2go/tree/v0.3.1).
 
 When `vendor/` is missing, gphp installs packages from the lock file on first use.
 From `commonmark/` run
