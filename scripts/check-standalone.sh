@@ -30,7 +30,7 @@ for file in $(git ls-files "*/go.mod"); do
                 go test -count=1 ./...
                 go build -o bin/receipt .
                 ./bin/receipt tea coffee | grep -q '770 JPY' ;;
-            laravel/laravel-io|wordpress) make test ;;
+            laravel/laravel-io|wordpress|nextjs-wordpress) make test ;;
             *)
                 gphp mod download --locked --no-dev
                 gphp run -l public/index.php

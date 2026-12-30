@@ -1,12 +1,12 @@
 PORT ?= 8080
 
-.PHONY: run test prepare
+.PHONY: run prepare test
 
 run: prepare
-	go run ./cmd/local -port $(PORT)
-
-test: prepare
-	go test -count=1 ./...
+	go run . -port $(PORT)
 
 prepare:
-	sh scripts/prepare.sh --sqlite
+	sh prepare.sh public
+
+test:
+	go test -count=1 ./...

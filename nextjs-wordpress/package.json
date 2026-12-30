@@ -12,13 +12,13 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/syumai/go-php-examples.git",
-    "directory": "wordpress"
+    "directory": "nextjs-wordpress"
   },
   "license": "GPL-2.0-or-later",
   "bugs": {
     "url": "https://github.com/syumai/go-php-examples/issues"
   },
-  "homepage": "https://github.com/syumai/go-php-examples/tree/main/wordpress",
+  "homepage": "https://github.com/syumai/go-php-examples/tree/main/nextjs-wordpress",
   "dependencies": {
     "next": "16.6.0-canary.36",
     "react": "^19.3.1",

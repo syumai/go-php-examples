@@ -32,11 +32,12 @@ gphp http build -o ../commonmark-server public/index.php
 ../commonmark-server -addr 127.0.0.1:8080
 ```
 
-All 11 examples with a `public/index.php` support both commands.
+All 11 examples with a checked-in `public/index.php` support both commands.
 The PHP extensions required by these apps are built into gphp.
 In gphp/ you can also run `go tool gphp test` with the version in go.mod.
-WordPress uses its own Go routing and database integration. Embed uses a Go
-callback, and Laravel.io runs upstream tests in a temporary checkout.
+Run `make run` in [wordpress](wordpress) for a local SQLite site. The
+separate [nextjs-wordpress](nextjs-wordpress) example uses MySQL. Embed
+uses a Go callback, and Laravel.io runs upstream tests in a temporary checkout.
 
 ## Go integration
 
@@ -54,16 +55,16 @@ The locked installer fetches two pinned Composer runtime classes and
 their license, without downloading or running the Composer PHAR.
 Move any vendor/ created by an older installer aside before reinstalling.
 Laravel.io documents its remaining platform exceptions.
-Extensions, Laravel.io and WordPress use Make for setup and testing. Laravel.io needs
+Extensions, Laravel.io and both WordPress examples use Make for setup and testing. Laravel.io needs
 Git. WordPress requires Go 1.27.5+ and downloads verified upstream archives
-with curl, shasum and tar and uses SQLite locally. Native PHP comparisons,
+with curl, shasum and tar. The SQLite example also needs unzip. Native PHP comparisons,
 Next.js builds and Vercel deployment have separate prerequisites.
 
 ## Verification
 
 Install gphp first. Both scripts use isolated directories copied from the Git index.
 
-- `./scripts/check-standalone.sh` runs all 15 examples using gphp and Go.
+- `./scripts/check-standalone.sh` runs all 16 examples using gphp and Go.
   Set `CHECK_NATIVE=1` to include native builds with a host C toolchain.
   See [Extensions](extensions) for Linux dependencies.
 - `./scripts/check-gphp.sh` exercises the installed gphp with curl, first
@@ -78,7 +79,8 @@ The compatibility directory compares upstream projects with native PHP.
 | --- | --- |
 | [Laravel](laravel/basic) | A multi-page walking guide with Blade, route details, a trip planner and a JSON API |
 | [Laravel.io](laravel/laravel-io) | Run 224 upstream Pest tests (one upstream skip) using FreeType, PDO SQLite and OpenSSL with gphp, go-php and PHP CLI |
-| [Next.js + WordPress](wordpress) | Standalone WordPress with SQLite and optional Next.js, MySQL and Vercel deployment |
+| [WordPress](wordpress) | Serve a regular WordPress directory with Go and a local SQLite database |
+| [Next.js + WordPress](nextjs-wordpress) | Mount WordPress on a Next.js Go Route Handler with MySQL and optional Vercel deployment |
 | [Symfony + Twig](symfony) | Match a route with Symfony Routing, read the request with HttpFoundation and render a Twig view. |
 | [Slim](slim) | Filter cycling routes with a PSR-7 JSON API. |
 | [GraphQL PHP](graphql-php) | Select ride fields from a typed schema using a GraphQL variable. |
@@ -103,5 +105,5 @@ The [test report](compatibility/RESULTS.md) compares 10,198 upstream tests,
 75 library operations and 11 CLI commands with native PHP.
 
 The framework examples use different PHP extension subsets. See each README for
-the supported features and build dependencies. The WordPress example retains
-its [license and credits](wordpress/WORDPRESS-LICENSE.txt).
+the supported features and build dependencies. Both the [WordPress](wordpress/WORDPRESS-LICENSE.txt) and
+[Next.js + WordPress](nextjs-wordpress/WORDPRESS-LICENSE.txt) examples include the WordPress license and credits.

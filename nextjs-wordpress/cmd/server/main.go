@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/syumai/go-php-examples/wordpress/site"
+	"github.com/syumai/go-php-examples/nextjs-wordpress/site"
 	"log"
 	"net/http"
 	"os"

@@ -4,7 +4,7 @@ package handler
 import (
 	"net/http"
 
-	"github.com/syumai/go-php-examples/wordpress/site"
+	"github.com/syumai/go-php-examples/nextjs-wordpress/site"
 )
 
 func Handler(w http.ResponseWriter, r *http.Request) { site.Handle(w, r) }

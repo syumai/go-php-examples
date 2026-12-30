@@ -1,12 +1,4 @@
-node_modules/
-.next/
-.vercel/
-.env*
-*.log
-/cache/
-*.sqlite*
-/bin/
-/.local/
+/public/
+/.secret
 /.wp-setup-*/
-/site/wp.zip
-/cmd/local/sqlite-plugin.zip
+/.local/
